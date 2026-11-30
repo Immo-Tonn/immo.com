@@ -60,11 +60,17 @@ const PropertyHero: React.FC<PropertyHeroProps> = ({
   const refs = useRef<(HTMLLIElement | HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
+    // На телефоне — без горизонтального сдвига: при первой отрисовке isMobile ещё false,
+    // сдвиг x получал десктопный блок фото, а React переиспользует этот узел для
+    // мобильной карусели. Она оставалась правее экрана — белая полоса справа.
+    const narrow = window.matchMedia('(max-width: 768px)').matches;
     refs.current.forEach((ref, i) => {
       if (ref)
         fadeInOnScroll(
           { current: ref },
-          i % 2 === 0 ? { x: -100, y: 50 } : { x: 100, y: -50 },
+          i % 2 === 0
+            ? { x: narrow ? 0 : -100, y: 50 }
+            : { x: narrow ? 0 : 100, y: -50 },
         );
     });
   }, []);
