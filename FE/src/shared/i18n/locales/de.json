@@ -1,8 +1,8 @@
 {
   "seo": {
     "wertermittlung": {
-      "title": "Immobilienbewertung Münster – Kostenlose Wertermittlung | Immo Tonn",
-      "description": "Kostenlose, unverbindliche Immobilienbewertung in Münster und Umgebung: Erfahren Sie transparent und fundiert, was Ihre Immobilie heute wert ist – Immo Tonn."
+      "title": "Immobilienbewertung Münster – kostenlos & unverbindlich | Immo Tonn",
+      "description": "Was ist Ihre Immobilie in Münster wert? Kostenlose, unverbindliche Wertermittlung durch Ihren Makler vor Ort. Jetzt anfragen."
     },
     "home": {
       "title": "Immo Tonn – Immobilienbewertung mit Herz und Verstand",
@@ -25,8 +25,8 @@
       "description": "Vereinbaren Sie jetzt Ihren persönlichen Beratungstermin bei Immo Tonn in Münster – über das Kontaktformular, per Telefon oder E-Mail."
     },
     "verkaufssupport": {
-      "title": "Verkaufssupport – mehr als nur Vermittlung | Immo Tonn",
-      "description": "Rundum-Service vom Profi: Der Makler analysiert den Markt und empfiehlt den optimalen Angebotspreis für Ihre Immobilie."
+      "title": "Immobilie verkaufen in Münster – persönlich begleitet | Immo Tonn",
+      "description": "Wohnung oder Haus in Münster verkaufen: kostenlose Bewertung, persönliche Beratung und Begleitung bis zur Übergabe. Jetzt Beratung vereinbaren."
     },
     "rechtUndRat": {
       "title": "Recht & Rat – Informationen zu Kauf und Verkauf | Immo Tonn",
@@ -311,7 +311,7 @@
   },
   "heroValuation": {
     "eyebrow": "Immobilienbewertung mit Immo Tonn – Wir kennen den Wert Ihres Zuhauses",
-    "title": "Immobilienbewertung mit Herz und Verstand"
+    "title": "Immobilienbewertung in Münster – kostenlos und unverbindlich"
   },
   "valuationCTA": {
     "firstTitle": "Viele Eigentümer fragen sich: Was ist meine Immobilie heute wert?",
@@ -319,8 +319,7 @@
     "paragraph2": "Als erfahrene Partner in der Versicherungs- und Immobilienbranche wissen wir bei Immo Tonn, worauf es ankommt: Marktkenntnis und persönliche Beratung.",
     "secondTitle": "Lassen Sie Ihre Immobilie jetzt bewerten!",
     "thirdTitle": "Warum ist eine professionelle Wertermittlung so wichtig?",
-    "thirdParagraph": "Der Immobilienmarkt ist ständig in Bewegung. Faktoren wie Inflation, Zinssätze und die Lageentwicklung beeinflussen den Wert einer Immobilie. Wer verkaufen möchte, braucht eine zuverlässige Einschätzung – idealerweise von Experten, die sowohl den Immobilien- als auch den Versicherungsmarkt verstehen.",
-    "cta": "Wie viel ist mein Haus wert?"
+    "thirdParagraph": "Der Immobilienmarkt ist ständig in Bewegung. Faktoren wie Inflation, Zinssätze und die Lageentwicklung beeinflussen den Wert einer Immobilie. Wer verkaufen möchte, braucht eine zuverlässige Einschätzung – idealerweise von Experten, die sowohl den Immobilien- als auch den Versicherungsmarkt verstehen."
   },
   "competence": {
     "title": "Vertrauen durch Kompetenz",
@@ -337,14 +336,13 @@
       "Vergleichswerte ähnlicher Objekte",
       "Potenziale für Modernisierung oder energetische Sanierung"
     ],
-    "processTitle": "Wie läuft die Bewertung ab?",
+    "processTitle": "So läuft die Bewertung ab",
     "processItems": [
       "Unverbindliches Erstgespräch – telefonisch oder vor Ort",
       "Analyse der Objektunterlagen und Besichtigung",
       "Marktgerechte Bewertung mit transparentem Ergebnis",
       "Auf Wunsch: Beratung zu Verkauf, Finanzierung oder Sanierung"
-    ],
-    "cta": "Kontakt knüpfen"
+    ]
   },
   "lawAndAdvice": {
     "pageTitle": "Recht & Rat",
@@ -364,9 +362,9 @@
     "goalLine2": "Wir setzen uns dafür ein, dass die Interessen beider Seiten berücksichtigt werden - und das Ergebnis für alle stimmt."
   },
   "heroSupport": {
-    "line1": "Verkaufssupport - mehr als",
-    "line2": "nur Vermittlung - Rundum-Service vom",
-    "line3": "Profi"
+    "line1": "Immobilie verkaufen",
+    "line2": "in Münster – mit",
+    "line3": "persönlicher Begleitung"
   },
   "agentBenefits": {
     "title": "Warum ein Makler?",
@@ -404,14 +402,13 @@
       },
       {
         "title": "Finanzierungsberatung",
-        "description": "Der Makler plant und koordiniert alle Termine mit Interessenten effizient und zuverlässig."
+        "description": "Auf Wunsch beraten wir Sie auch zur Finanzierung Ihrer neuen Immobilie."
       },
       {
         "title": "Betreuung nach dem Verkauf",
         "description": "Auch nach dem Abschluss bleibt der Makler Ansprechpartner für Fragen und Übergaben."
       }
-    ],
-    "cta": "KONTAKT AUFNEHMEN"
+    ]
   },
   "propertyPage": {
     "confirmDelete": "Wirklich löschen? Diese Aktion ist unwiderruflich.",
@@ -502,5 +499,114 @@
     "title": "Seite konnte nicht geladen werden",
     "text": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "retry": "Seite neu laden"
+  },
+  "salesPage": {
+    "intro": "Sie möchten Ihre Wohnung oder Ihr Haus in Münster oder im Münsterland verkaufen? Wir beginnen mit einer kostenlosen Immobilienbewertung und begleiten Sie persönlich bis zur Übergabe.",
+    "steps": {
+      "title": "Ablauf des Verkaufs in 5 Schritten",
+      "items": [
+        "Kostenlose Immobilienbewertung & Erstberatung",
+        "Auftragserteilung",
+        "Fototermin & Exposé-Erstellung",
+        "Anfragen und Besichtigungen",
+        "Notartermin und Verkauf"
+      ],
+      "link": "Alle 5 Schritte ausführlich ansehen"
+    },
+    "documents": {
+      "title": "Welche Unterlagen Sie für den Verkauf brauchen",
+      "items": [
+        "Grundbuchauszug",
+        "Energieausweis",
+        "Grundrisse",
+        "Flächenberechnung"
+      ],
+      "condoTitle": "Bei Eigentumswohnungen zusätzlich:",
+      "condoItems": [
+        "Teilungserklärung",
+        "Protokolle der Eigentümerversammlungen"
+      ]
+    },
+    "faq": {
+      "title": "Häufige Fragen zum Verkauf",
+      "items": [
+        {
+          "question": "Wie läuft der Verkauf meiner Immobilie ab?",
+          "answer": "In 5 Schritten: kostenlose Immobilienbewertung & Erstberatung, Auftragserteilung, Fototermin & Exposé-Erstellung, Anfragen und Besichtigungen, Notartermin und Verkauf."
+        },
+        {
+          "question": "Was kostet eine Immobilienbewertung bei Immo Tonn?",
+          "answer": "Die Wertermittlung ist für Sie kostenlos und unverbindlich."
+        },
+        {
+          "question": "Wie lange dauert der Verkauf?",
+          "answer": "Das hängt von Objekt, Lage und Preis ab. Nach der Bewertung besprechen wir mit Ihnen einen realistischen Zeitplan."
+        },
+        {
+          "question": "Welche Unterlagen brauche ich?",
+          "answer": "Grundbuchauszug, Energieausweis, Grundrisse und Flächenberechnung. Bei Eigentumswohnungen zusätzlich die Teilungserklärung und die Protokolle der Eigentümerversammlungen."
+        },
+        {
+          "question": "Wann fällt eine Maklerprovision an?",
+          "answer": "Die Vergütung wird vor Beauftragung transparent vereinbart und in Textform festgehalten."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Kostenlose Bewertung anfragen",
+      "button": "Kostenlose Bewertung anfragen",
+      "note": "Wir melden uns persönlich bei Ihnen, um einen Gesprächstermin zu vereinbaren."
+    },
+    "links": {
+      "valuation": "Immobilienbewertung in Münster",
+      "financing": "Finanzierung",
+      "styling": "Objektstyling",
+      "law": "Recht und Rat",
+      "contact": "Kontakt"
+    }
+  },
+  "valuationPage": {
+    "intro": "Wir ermitteln den realistischen Marktwert Ihrer Immobilie auf Basis von Lage, Zustand und aktueller Nachfrage in Münster und im Münsterland.",
+    "needs": {
+      "title": "Was wir dafür benötigen",
+      "items": [
+        "Adresse",
+        "Objektart",
+        "Wohn- und Grundstücksfläche",
+        "Baujahr",
+        "Zustand",
+        "Fotos, wenn vorhanden"
+      ]
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "items": [
+        {
+          "question": "Was kostet eine Immobilienbewertung?",
+          "answer": "Die Wertermittlung ist für Sie kostenlos und unverbindlich."
+        },
+        {
+          "question": "Wie läuft die Bewertung ab?",
+          "answer": "Zuerst führen wir ein unverbindliches Erstgespräch, telefonisch oder vor Ort. Dann analysieren wir die Objektunterlagen und besichtigen die Immobilie. Anschließend erhalten Sie eine marktgerechte Bewertung mit transparentem Ergebnis."
+        },
+        {
+          "question": "Was brauchen Sie von mir?",
+          "answer": "Adresse, Objektart, Wohn- und Grundstücksfläche, Baujahr, Zustand und, wenn vorhanden, Fotos."
+        },
+        {
+          "question": "Wird meine Immobilie danach automatisch verkauft?",
+          "answer": "Nein. Die Bewertung ist unverbindlich und verpflichtet Sie zu nichts."
+        }
+      ]
+    },
+    "cta": {
+      "button": "Kostenlose Bewertung anfragen",
+      "note": "Wir melden uns persönlich bei Ihnen, um das weitere Vorgehen abzustimmen."
+    },
+    "links": {
+      "sales": "Immobilie verkaufen in Münster",
+      "calculator": "Finanzierungsrechner",
+      "contact": "Kontakt"
+    }
   }
 }
