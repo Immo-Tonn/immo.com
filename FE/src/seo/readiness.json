@@ -64,5 +64,6 @@
   "/change-password": [],
   "/create-object": [],
   "/preview-object/:id": [],
-  "/edit-object/:id": []
+  "/edit-object/:id": [],
+  "/immobilienbewertung-rechner": []
 }

@@ -19,6 +19,7 @@ const PAGES = [
   '/cancellationpolicy',
   '/tippgeber',
   '/kontakt/danke',
+  '/immobilienbewertung-rechner', // Preview: noindex (readiness.json), в sitemap не входит
 ];
 
 export default {

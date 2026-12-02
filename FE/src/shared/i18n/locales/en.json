@@ -45,7 +45,12 @@
       "kontakt": "Contact",
       "verkaufssupport": "Sales support",
       "rechtUndRat": "Law and advice",
-      "tippgeber": "Referral programme"
+      "tippgeber": "Referral programme",
+      "preisorientierung": "Price guide"
+    },
+    "preisorientierung": {
+      "title": "Price guide for your property in Münster | Immo Tonn",
+      "description": "A non-binding price guide for your apartment or house in Münster in five steps – a rough range, not a formal valuation report."
     }
   },
   "nav": {
@@ -486,5 +491,144 @@
     "title": "The page could not be loaded",
     "text": "An error occurred while loading. Please try again.",
     "retry": "Reload page"
+  },
+  "valueCalculator": {
+    "title": "Price guide for your property in Münster",
+    "intro": "Answer five short questions and get a rough price range for your apartment or house. No contact details are needed for this.",
+    "introNote": "A non-binding guide – not a valuation report and not an individual appraisal.",
+    "stepOf": "Step {{current}} of {{total}}",
+    "progress": "Progress",
+    "stepNames": [
+      "Property type",
+      "District",
+      "Key facts",
+      "Condition",
+      "Result"
+    ],
+    "back": "Back",
+    "next": "Next",
+    "showResult": "Show price guide",
+    "restart": "Start over",
+    "editInput": "Edit details",
+    "errorsHint": "Please check the highlighted fields.",
+    "optionRequired": "Please make a selection.",
+    "step1": {
+      "heading": "What type of property is it?",
+      "types": {
+        "apartment": "Apartment",
+        "house": "Detached house",
+        "doubleHouse": "Semi-detached house",
+        "rowHouse": "Terraced house"
+      }
+    },
+    "step2": {
+      "heading": "In which district of Münster is the property?",
+      "districts": {
+        "mitte": "Mitte",
+        "hiltrup": "Hiltrup",
+        "roxel": "Roxel",
+        "wolbeck": "Wolbeck",
+        "nienberge": "Nienberge",
+        "gievenbeck": "Gievenbeck",
+        "kinderhaus": "Kinderhaus",
+        "coerde": "Coerde",
+        "angelmodde": "Angelmodde",
+        "mauritz": "Mauritz",
+        "sentruperHoehe": "Sentruper Höhe",
+        "gremmendorf": "Gremmendorf"
+      }
+    },
+    "step3": {
+      "heading": "How large and how old is the property?",
+      "area": "Living area (m²)",
+      "rooms": "Rooms",
+      "year": "Year built",
+      "plot": "Plot size (m²)",
+      "floor": "Floor (0 = ground floor)",
+      "lift": "Lift available",
+      "errArea": "Please enter a living area between {{min}} and {{max}} m².",
+      "errRooms": "Please enter a whole number between {{min}} and {{max}}.",
+      "errYear": "Please enter a year built between {{min}} and {{max}}.",
+      "errPlot": "Please enter a plot size between {{min}} and {{max}} m².",
+      "errFloor": "Please enter a floor between {{min}} and {{max}}."
+    },
+    "step4": {
+      "heading": "Condition and features",
+      "conditionLabel": "Condition",
+      "conditions": {
+        "new": "New / as new",
+        "wellKept": "Well maintained",
+        "needsModernisation": "Needs modernisation",
+        "needsRenovation": "Needs renovation"
+      },
+      "energyLabel": "Energy efficiency class",
+      "energy": {
+        "aPlus": "A+",
+        "a": "A",
+        "b": "B",
+        "c": "C",
+        "d": "D",
+        "e": "E",
+        "f": "F",
+        "g": "G",
+        "h": "H",
+        "unknown": "I don't know"
+      },
+      "heatingLabel": "Heating type",
+      "heatings": {
+        "heatPump": "Heat pump",
+        "district": "District heating",
+        "gas": "Gas",
+        "oil": "Oil",
+        "pellets": "Pellets / wood",
+        "electric": "Electric / storage heaters",
+        "other": "Other",
+        "unknown": "I don't know"
+      },
+      "featuresLabel": "Special features (optional)",
+      "features": {
+        "balcony": "Balcony / terrace",
+        "parking": "Parking space / garage",
+        "garden": "Garden"
+      },
+      "selectPlaceholder": "Please select"
+    },
+    "result": {
+      "title": "Your price guide",
+      "range": "Estimated price range",
+      "perSqm": "Price per m²",
+      "for": "Guide value for: {{summary}}"
+    },
+    "hinweis": {
+      "title": "Important notice",
+      "p1": "This calculation is a non-binding, rough guide and not a market value report within the meaning of § 194 BauGB / ImmoWertV (German Building Code / Property Valuation Ordinance). It does not replace an individual valuation by a certified expert or estate agent.",
+      "p2": "It is based on average values published by the Committee of Valuation Experts for the City of Münster (Grundstücksmarktbericht 2026, reporting year 2025, source: BORIS.NRW, Data licence Germany – Zero – Version 2.0). Data as of: {{stand}}.",
+      "p3": "The actual value can differ significantly depending on location, condition, features, floor plan, rights and encumbrances and current market developments. The stated range of ±{{percent}} % is not a guarantee; larger deviations are possible.",
+      "p4": "To the extent permitted by law, we accept no warranty or liability for the accuracy, completeness or timeliness of the information and results. The result is neither an offer nor investment, tax or legal advice.",
+      "p5": "Your entries in the calculator are not stored. Your details and contact data are only transmitted for processing if you request a detailed valuation (see <privacy>Privacy Policy</privacy>)."
+    },
+    "lead": {
+      "title": "Request a detailed valuation",
+      "intro": "Want to know more precisely? Andreas Tonn will contact you to discuss an individual valuation of your property.",
+      "name": "Name*",
+      "email": "Email*",
+      "phone": "Phone*",
+      "nameRequired": "Name is required",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Invalid email address",
+      "phoneRequired": "Phone is required",
+      "phoneInvalid": "Invalid phone number",
+      "consent": "Yes, I agree that my details from the calculator, the calculated result and my contact data are processed and transmitted to Immo Tonn to handle my request. The <privacy>Privacy Policy</privacy> applies.",
+      "consentNote": "Consent is voluntary and can be withdrawn at any time with effect for the future. Without consent we cannot process the request; you can still use the price guide without giving contact details.",
+      "consentRequired": "Please agree to the processing of your data.",
+      "captchaRequired": "Please confirm the CAPTCHA.",
+      "captchaExpired": "The CAPTCHA has expired, please confirm again.",
+      "captchaNotConfigured": "reCAPTCHA is not configured.",
+      "submit": "Request a detailed valuation",
+      "submitting": "Sending...",
+      "submitError": "Sending failed. Please try again or give us a call.",
+      "successTitle": "Thank you for your request!",
+      "successText": "We have received your details and will get back to you shortly."
+    }
   }
 }
