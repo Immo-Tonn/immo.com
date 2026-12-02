@@ -12,9 +12,14 @@ import { useTranslation } from 'react-i18next';
 interface ContactFormProps {
   /** 1 — форма главная на странице (/kontakt); 2 — форма внутри другой страницы */
   headingLevel?: 1 | 2;
+  /** если задано, после успешной отправки уходит событие GA4 generate_lead */
+  leadLocation?: 'kontakt';
 }
 
-const ContactForm = ({ headingLevel = 2 }: ContactFormProps) => {
+const ContactForm = ({
+  headingLevel = 2,
+  leadLocation,
+}: ContactFormProps) => {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const { t, i18n } = useTranslation();
   const refs = useRef<(HTMLDivElement | null)[]>([]);
@@ -61,6 +66,15 @@ const ContactForm = ({ headingLevel = 2 }: ContactFormProps) => {
         message: data.message,
         recaptchaToken: captchaToken,
       });
+
+      // gtag есть только после согласия в Usercentrics. Персональные данные не передаём.
+      if (
+        leadLocation &&
+        typeof window !== 'undefined' &&
+        typeof window.gtag === 'function'
+      ) {
+        window.gtag('event', 'generate_lead', { form_location: leadLocation });
+      }
 
       reset();
       setCaptchaToken(null);

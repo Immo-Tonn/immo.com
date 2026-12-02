@@ -1,8 +1,8 @@
 {
   "seo": {
     "wertermittlung": {
-      "title": "Property Valuation Münster – Free Appraisal | Immo Tonn",
-      "description": "Free, no-obligation property valuation in Münster and the surrounding area. Find out transparently and reliably what your property is worth today – Immo Tonn."
+      "title": "Property Valuation Münster – Free & No Obligation | Immo Tonn",
+      "description": "What is your property in Münster worth? Free, no-obligation valuation by your local estate agent. Send your enquiry now."
     },
     "home": {
       "title": "Immo Tonn – Property Valuation with Heart and Expertise",
@@ -25,8 +25,8 @@
       "description": "Arrange your personal consultation with Immo Tonn in Münster now – via the contact form, by phone or by email."
     },
     "verkaufssupport": {
-      "title": "Sales Support – More Than Just Brokerage | Immo Tonn",
-      "description": "Full service from a professional: the agent analyzes the market and recommends the optimal asking price for your property."
+      "title": "Sell Your Property in Münster – Personal Support | Immo Tonn",
+      "description": "Selling a flat or house in Münster: free valuation, personal advice and support right through to handover. Arrange a consultation now."
     },
     "rechtUndRat": {
       "title": "Information and Support for Buying and Selling | Immo Tonn",
@@ -295,7 +295,7 @@
   },
   "heroValuation": {
     "eyebrow": "Property valuation with Immo Tonn – We know the value of your home",
-    "title": "Property valuation with heart and expertise"
+    "title": "Property valuation in Münster – free and without obligation"
   },
   "valuationCTA": {
     "firstTitle": "Many owners ask themselves: what is my property worth today?",
@@ -303,8 +303,7 @@
     "paragraph2": "As experienced partners in the insurance and real estate industry, at Immo Tonn we know what matters: market knowledge and personal advice.",
     "secondTitle": "Have your property valued now!",
     "thirdTitle": "Why is a professional valuation so important?",
-    "thirdParagraph": "The property market is constantly moving. Factors such as inflation, interest rates and location development affect a property's value. Anyone who wants to sell needs a reliable assessment – ideally from experts who understand both the real estate and insurance markets.",
-    "cta": "How much is my house worth?"
+    "thirdParagraph": "The property market is constantly moving. Factors such as inflation, interest rates and location development affect a property's value. Anyone who wants to sell needs a reliable assessment – ideally from experts who understand both the real estate and insurance markets."
   },
   "competence": {
     "title": "Trust through expertise",
@@ -321,14 +320,13 @@
       "Comparable values of similar properties",
       "Potential for modernization or energy-efficient renovation"
     ],
-    "processTitle": "How does the valuation work?",
+    "processTitle": "How the valuation works",
     "processItems": [
       "Non-binding initial consultation – by phone or on site",
       "Analysis of property documents and viewing",
       "Market-based valuation with a transparent result",
       "On request: advice on selling, financing or renovation"
-    ],
-    "cta": "Get in touch"
+    ]
   },
   "lawAndAdvice": {
     "pageTitle": "Legal Advice",
@@ -348,9 +346,9 @@
     "goalLine2": "We are committed to ensuring both parties' interests are considered - so the outcome works for everyone."
   },
   "heroSupport": {
-    "line1": "Sales support - more than",
-    "line2": "just brokerage - full service from a",
-    "line3": "professional"
+    "line1": "Selling your property",
+    "line2": "in Münster – with",
+    "line3": "personal support"
   },
   "agentBenefits": {
     "title": "Why use an agent?",
@@ -388,14 +386,13 @@
       },
       {
         "title": "Financing advice",
-        "description": "The agent plans and coordinates all appointments with interested parties efficiently and reliably."
+        "description": "On request, we also advise you on financing your new property."
       },
       {
         "title": "Support after the sale",
         "description": "Even after closing, the agent remains a point of contact for questions and handovers."
       }
-    ],
-    "cta": "GET IN TOUCH"
+    ]
   },
   "propertyPage": {
     "confirmDelete": "Really delete? This action cannot be undone.",
@@ -486,5 +483,114 @@
     "title": "The page could not be loaded",
     "text": "An error occurred while loading. Please try again.",
     "retry": "Reload page"
+  },
+  "salesPage": {
+    "intro": "Would you like to sell your flat or house in Münster or the Münsterland region? We start with a free property valuation and support you personally right through to handover.",
+    "steps": {
+      "title": "The sale in 5 steps",
+      "items": [
+        "Free property valuation & initial consultation",
+        "Signing the agency agreement",
+        "Photo shoot & listing creation",
+        "Enquiries and viewings",
+        "Notary appointment and sale"
+      ],
+      "link": "See all 5 steps in detail"
+    },
+    "documents": {
+      "title": "Documents you need for the sale",
+      "items": [
+        "Land register extract",
+        "Energy performance certificate",
+        "Floor plans",
+        "Floor area calculation"
+      ],
+      "condoTitle": "For condominiums, additionally:",
+      "condoItems": [
+        "Declaration of division",
+        "Minutes of the owners’ meetings"
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions about selling",
+      "items": [
+        {
+          "question": "How does the sale of my property work?",
+          "answer": "In 5 steps: free property valuation & initial consultation, signing the agreement, photo session & listing creation, enquiries and viewings, notary appointment and sale."
+        },
+        {
+          "question": "How much does a property valuation from Immo Tonn cost?",
+          "answer": "The valuation is free of charge and non-binding."
+        },
+        {
+          "question": "How long does the sale take?",
+          "answer": "That depends on the property, its location and the price. After the valuation, we discuss a realistic schedule with you."
+        },
+        {
+          "question": "Which documents do I need?",
+          "answer": "Land register extract, energy performance certificate, floor plans and floor area calculation. For condominiums, also the declaration of division and the minutes of the owners’ meetings."
+        },
+        {
+          "question": "When is an agent’s commission payable?",
+          "answer": "The fee is agreed transparently before you commission us and is recorded in text form."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Request a free valuation",
+      "button": "Request a free valuation",
+      "note": "We will contact you personally to arrange an appointment for a conversation."
+    },
+    "links": {
+      "valuation": "Property valuation in Münster",
+      "financing": "Financing",
+      "styling": "Home staging",
+      "law": "Law and advice",
+      "contact": "Contact"
+    }
+  },
+  "valuationPage": {
+    "intro": "We determine the realistic market value of your property based on its location, condition and current demand in Münster and the Münsterland region.",
+    "needs": {
+      "title": "What we need from you",
+      "items": [
+        "Address",
+        "Property type",
+        "Living area and plot size",
+        "Year built",
+        "Condition",
+        "Photos, if available"
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "question": "How much does a property valuation cost?",
+          "answer": "The valuation is free of charge and non-binding."
+        },
+        {
+          "question": "How does the valuation work?",
+          "answer": "We begin with a non-binding initial consultation, by phone or on site. We then analyse the property documents and view the property. Finally, you receive a market-based valuation with a transparent result."
+        },
+        {
+          "question": "What do you need from me?",
+          "answer": "The address, property type, living area and plot size, year built, condition and, if available, photos."
+        },
+        {
+          "question": "Will my property be sold automatically afterwards?",
+          "answer": "No. The valuation is non-binding and does not commit you to anything."
+        }
+      ]
+    },
+    "cta": {
+      "button": "Request a free valuation",
+      "note": "We will contact you personally to discuss how to proceed."
+    },
+    "links": {
+      "sales": "Selling property in Münster",
+      "calculator": "Financing calculator",
+      "contact": "Contact"
+    }
   }
 }
