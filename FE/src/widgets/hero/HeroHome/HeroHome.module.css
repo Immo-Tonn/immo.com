@@ -238,11 +238,20 @@
       ),
       linear-gradient(0deg, var(--h-ink) 0%, rgba(22, 12, 32, 0) 14%);
   }
+  .inner,
+  .actions,
+  .title,
+  .since {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
   .inner {
     display: flex;
     flex-direction: column;
     padding-top: 36px;
-    padding-bottom: 32px;
+    /* запас снизу: плавающая иконка cookie (Usercentrics) не перекрывает CTA */
+    padding-bottom: calc(32px + 56px);
   }
   .actions {
     margin-top: auto;
@@ -251,6 +260,8 @@
   .cta {
     box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     justify-content: space-between;
     min-height: 56px;
     padding: 0 22px;
