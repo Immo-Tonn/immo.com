@@ -96,9 +96,9 @@ main {
 }
 html,
 body {
-  overflow-x: hidden;
-  /* overflow-y: auto; */
-  /* height: 100%; */
+  /* overflow-x НЕ задаём: иначе html/body становятся scroll-контейнерами
+     (iOS Safari «съедает» первые свайпы). Горизонтальная обрезка — через
+     overflow-x: clip на .home и PageShell. */
   position: relative;
 }
 button {
