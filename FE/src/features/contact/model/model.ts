@@ -16,6 +16,18 @@ export type ContactFormPayload = {
   recaptchaToken: string;
 };
 
+/** Ошибка отправки: HTTP-статус и код ответа backend (поле code), если они есть. */
+export class ContactSendError extends Error {
+  status?: number;
+  code?: string;
+  constructor(message: string, status?: number, code?: string) {
+    super(message);
+    this.name = 'ContactSendError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 export const sendContactForm = async (data: ContactFormPayload) => {
   try {
     const response = await axios.post(
@@ -33,8 +45,10 @@ export const sendContactForm = async (data: ContactFormPayload) => {
       '❌ Fehler beim Senden des Kontaktformulars:',
       error?.response || error,
     );
-    throw new Error(
+    throw new ContactSendError(
       error?.response?.data?.message || 'Unbekannter Fehler beim Senden.',
+      error?.response?.status,
+      error?.response?.data?.code,
     );
   }
 };

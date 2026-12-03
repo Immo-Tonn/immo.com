@@ -4,6 +4,10 @@ interface ImportMetaEnv {
   readonly VITE_HOST: string;
 }
 
+interface Window {
+  gtag?: (...args: unknown[]) => void;
+}
+
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

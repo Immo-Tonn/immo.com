@@ -16,7 +16,7 @@ const FiveSteps = () => {
   const steps = t('fiveSteps.steps', { returnObjects: true }) as Step[];
 
   return (
-    <section className={styles.section}>
+    <section id="ablauf" className={styles.section}>
       <div className={styles.backdrop} aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.head} data-reveal="">

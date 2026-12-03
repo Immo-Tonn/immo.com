@@ -10,9 +10,14 @@ interface FaqItem {
   answer: string;
 }
 
-const FAQ = () => {
+interface FaqProps {
+  /** ключ i18n с { title, items }; по умолчанию — FAQ главной */
+  i18nKey?: 'faq' | 'salesPage.faq' | 'valuationPage.faq';
+}
+
+const FAQ = ({ i18nKey = 'faq' }: FaqProps) => {
   const { t } = useTranslation();
-  const items = t('faq.items', { returnObjects: true }) as FaqItem[];
+  const items = t(`${i18nKey}.items`, { returnObjects: true }) as FaqItem[];
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -32,7 +37,7 @@ const FAQ = () => {
       <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       <div className={styles.inner}>
         <h2 className={styles.title} data-reveal="">
-          {t('faq.title')}
+          {t(`${i18nKey}.title`)}
         </h2>
         <div className={styles.list} data-reveal="" style={{ '--d': '120ms' } as React.CSSProperties}>
           {items.map((item, i) => (
