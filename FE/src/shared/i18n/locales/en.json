@@ -279,9 +279,7 @@
     "phonePlaceholder": "Phone*",
     "phoneRequired": "Phone number is required",
     "phoneInvalid": "Invalid phone number",
-    "messagePlaceholder": "Message",
-    "messageRequired": "Message is required",
-    "messageTooShort": "Message is too short",
+    "messagePlaceholder": "Message (optional)",
     "consentRequired": "Please agree to the privacy policy.",
     "consentLabel": "Yes, I have read the privacy policy and agree that my details will be stored and processed electronically for contact and follow-up questions.",
     "captchaRequired": "Please confirm the CAPTCHA.",
@@ -291,7 +289,12 @@
     "submitButton": "Send",
     "submitting": "Sending...",
     "sideHeading": "Write to us",
-    "phoneLabel": "Phone"
+    "phoneLabel": "Phone",
+    "messageCounter": "{{count}} / {{max}} characters",
+    "errCaptchaMissing": "Please confirm the CAPTCHA before sending.",
+    "errCaptchaFailed": "The CAPTCHA check failed. Please confirm the CAPTCHA again.",
+    "errCaptchaUnavailable": "The CAPTCHA check is currently unavailable. Please try again in a few minutes.",
+    "errTooMany": "Too many requests. Please try again in a few minutes."
   },
   "heroValuation": {
     "eyebrow": "Property valuation with Immo Tonn – We know the value of your home",

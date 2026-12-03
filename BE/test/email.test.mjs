@@ -66,7 +66,7 @@ test('только строки: числа, массивы, объекты, nul
   for (const v of [1, true, null, ['a'], { a: 1 }]) {
     assert.equal(code({ ...good, name: v }), 'invalid_name', JSON.stringify(v));
     assert.equal(code({ ...good, email: v }), 'invalid_email');
-    assert.equal(code({ ...good, message: v }), 'invalid_message');
+    if (v !== null) assert.equal(code({ ...good, message: v }), 'invalid_message');
   }
   assert.equal(code({ ...good, phone: 123 }), 'invalid_phone');
   for (const b of [null, undefined, 'str', 5, [], [good]]) assert.equal(code(b), 'invalid_body');
@@ -80,7 +80,6 @@ test('границы длин: name 100, email 254, phone 40, message 5000', () 
   assert.equal(code({ ...good, phone: '1'.repeat(41) }), 'invalid_phone');
   assert.equal(code({ ...good, message: 'm'.repeat(5000) }), 'ok');
   assert.equal(code({ ...good, message: 'm'.repeat(5001) }), 'invalid_message');
-  assert.equal(code({ ...good, message: '  ' }), 'invalid_message');
   assert.equal(code({ ...good, email: 'x'.repeat(65) + '@example.com' }), 'invalid_email'); // local > 64
   assert.equal(code({ ...good, email: 'a@' + 'b'.repeat(250) + '.de' }), 'invalid_email'); // > 254
 });
@@ -97,6 +96,32 @@ test('phone: только цифры и + ( ) - . / пробел', () => {
   assert.equal(code({ ...good, phone: '+49 (251) 123-45/6' }), 'ok');
   assert.equal(code({ ...good, phone: '123<script>' }), 'invalid_phone');
   assert.equal(code({ ...good, phone: '123\r\nBcc: x' }), 'invalid_phone');
+});
+
+// ---------- message необязателен ----------
+test('message: отсутствует, null, пустая строка, пробелы и переводы строк — допустимо', () => {
+  const noMsg = { ...good }; delete noMsg.message;
+  for (const body of [noMsg, { ...good, message: null }, { ...good, message: '' }, { ...good, message: '   ' }, { ...good, message: ' \r\n\t \n ' }]) {
+    const r = valid(body);
+    assert.ok(r.ok, JSON.stringify(body.message));
+    assert.equal(r.data.message, '');
+  }
+});
+test('message: число, булево, массив, объект → invalid_message; 5001 символ → invalid_message; 5000 — ok', () => {
+  for (const v of [5, 0, true, false, ['a'], {}, { a: 1 }]) assert.equal(code({ ...good, message: v }), 'invalid_message', JSON.stringify(v));
+  assert.equal(code({ ...good, message: 'm'.repeat(5001) }), 'invalid_message');
+  assert.equal(code({ ...good, message: 'm'.repeat(5000) }), 'ok');
+  assert.equal(code({ ...good, message: ' '.repeat(6000) }), 'ok'); // только пробелы: после очистки пусто
+});
+test('пустое сообщение: в тексте и HTML «(keine Nachricht)», остальное письма не меняется', () => {
+  const r = valid({ ...good, message: '  ' });
+  const { subject, text, html } = sec.buildEmail(r.data);
+  assert.equal(subject, 'Neue Kontaktanfrage');
+  assert.match(text, /Nachricht:\n\(keine Nachricht\)/);
+  assert.match(html, /Nachricht:<\/strong><br\/>\(keine Nachricht\)/);
+  assert.equal((html.match(/keine Nachricht/g) ?? []).length, 1);
+  assert.match(html, /Max Muster/); assert.match(text, /Telefon: \+491701234567/);
+  assert.doesNotMatch(sec.buildEmail(valid(good).data).html, /keine Nachricht/);
 });
 
 // ---------- details ----------
@@ -183,6 +208,27 @@ test('капча проверяется ПЕРВОЙ: при плохом тел
   const { deps, calls } = mkDeps({ verifyCaptcha: async () => 'failed' }); const url = await start(mkApp(deps));
   const r = await post(url, { name: 5, email: 'bad', message: 1, recaptchaToken: 'tok' });
   assert.equal(r.status, 403); assert.equal(calls.mail.length, 0);
+});
+
+test('mock SMTP: заявка без message уходит (200) с «(keine Nachricht)»; капча по-прежнему первая', async () => {
+  const { deps, calls } = mkDeps(); const url = await start(mkApp(deps));
+  for (const message of [undefined, null, '', '   ']) {
+    const body = { ...good, message }; if (message === undefined) delete body.message;
+    const r = await post(url, body);
+    assert.equal(r.status, 200, String(message));
+    assert.deepEqual(r.json, { message: 'Nachricht wurde erfolgreich versendet' });
+  }
+  assert.equal(calls.mail.length, 4);
+  for (const m of calls.mail) {
+    assert.equal(m.subject, 'Neue Kontaktanfrage');
+    assert.match(m.text, /\(keine Nachricht\)/); assert.match(m.html, /\(keine Nachricht\)/);
+  }
+  const bad = mkDeps({ verifyCaptcha: async () => 'failed' });
+  const r2 = await post(await start(mkApp(bad.deps)), { ...good, message: undefined });
+  assert.equal(r2.status, 403); assert.equal(bad.calls.mail.length, 0);
+  const r3 = await post(url, { ...good, message: 5 });
+  assert.equal(r3.status, 400); assert.equal(r3.json.code, 'invalid_message');
+  assert.equal((await post(url, { ...good, message: 'm'.repeat(5001) })).status, 400);
 });
 
 test('капча прошла, но поля невалидны → 400 с кодом, письма нет', async () => {

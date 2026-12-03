@@ -101,7 +101,8 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
 
 /**
  * Проверка тела запроса. Принимаются только строки; лишние поля игнорируются.
- * phone необязателен, остальные поля обязательны.
+ * phone и message необязательны (message: отсутствует, null или пусто/пробелы — допустимо),
+ * name и email обязательны.
  */
 export const validateContactBody = (body: unknown): ValidationResult => {
   if (!isPlainObject(body)) return { ok: false, code: 'invalid_body' };
@@ -127,10 +128,13 @@ export const validateContactBody = (body: unknown): ValidationResult => {
     }
   }
 
-  if (typeof message !== 'string') return { ok: false, code: 'invalid_message' };
-  const cleanMessage = multiLine(message);
-  if (!cleanMessage || cleanMessage.length > LIMITS.message) {
-    return { ok: false, code: 'invalid_message' };
+  let cleanMessage = '';
+  if (message !== undefined && message !== null) {
+    if (typeof message !== 'string') return { ok: false, code: 'invalid_message' };
+    cleanMessage = multiLine(message);
+    if (cleanMessage.length > LIMITS.message) {
+      return { ok: false, code: 'invalid_message' };
+    }
   }
 
   const rows = validateDetails(details);
@@ -184,15 +188,19 @@ export interface BuiltEmail {
   html: string;
 }
 
+/** Подпись вместо пустого сообщения (одна константа для text и HTML). */
+export const NO_MESSAGE = '(keine Nachricht)';
+
 /** Письмо: text/plain и HTML. Все пользовательские значения экранируются, ссылки не создаются. */
 export const buildEmail = (d: ContactData): BuiltEmail => {
+  const messageText = d.message || NO_MESSAGE;
   const textRows = [
     `Name: ${d.name}`,
     `E-Mail: ${d.email}`,
     `Telefon: ${d.phone || '–'}`,
     '',
     'Nachricht:',
-    d.message,
+    messageText,
   ];
   if (d.details.length) {
     textRows.push('', 'Angaben aus dem Rechner:');
@@ -214,7 +222,7 @@ export const buildEmail = (d: ContactData): BuiltEmail => {
         <p><strong>Name:</strong> ${escapeHtml(d.name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(d.email)}</p>
         <p><strong>Telefon:</strong> ${escapeHtml(d.phone || '–')}</p>
-        <p><strong>Nachricht:</strong><br/>${escapeHtml(d.message).replace(/\n/g, '<br>')}</p>
+        <p><strong>Nachricht:</strong><br/>${escapeHtml(messageText).replace(/\n/g, '<br>')}</p>
         ${detailsHtml}
       `;
 
