@@ -9,6 +9,7 @@ import de from '@shared/i18n/locales/de.json';
 import { STAND } from '../model/config';
 import type { CalcInput, CalcResult } from '../model/calculate';
 import { buildLeadMessage } from '../model/leadMessage';
+import { isPhoneValid, phonePayload } from '../model/phone';
 import { trackCalculator } from '../model/analytics';
 import styles from './ValueCalculator.module.css';
 
@@ -25,9 +26,6 @@ interface Fields {
 
 type TextField = 'name' | 'email' | 'phone';
 
-// Те же правила телефона, что в форме /kontakt; пробелы и скобки убираем до проверки
-const normalizePhone = (s: string) => s.replace(/[\s\-()/.]/g, '');
-const PHONE_RE = /^[0-9+]{10,15}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const privacyLink = (
@@ -73,7 +71,7 @@ const LeadForm = ({ input, result }: Props) => {
       await sendContactForm({
         name: data.name.trim(),
         email: data.email.trim(),
-        phone: normalizePhone(data.phone),
+        ...phonePayload(data.phone),
         // тот же путь, что у формы /kontakt: всё содержимое заявки — в тексте message
         message: buildLeadMessage(
           input,
@@ -187,10 +185,9 @@ const LeadForm = ({ input, result }: Props) => {
           'tel',
           'tel',
           {
-            required: t('valueCalculator.lead.phoneRequired'),
+            // телефон необязателен: пустое значение допустимо, заполненное — проверяем
             validate: v =>
-              PHONE_RE.test(normalizePhone(v)) ||
-              t('valueCalculator.lead.phoneInvalid'),
+              isPhoneValid(v) || t('valueCalculator.lead.phoneInvalid'),
           },
           'tel',
         )}
