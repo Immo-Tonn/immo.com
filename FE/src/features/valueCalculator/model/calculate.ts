@@ -1,26 +1,26 @@
 /**
  * Чистая функция расчёта (без UI, без побочных эффектов, ничего не сохраняет и не логирует).
  * Формула: цена за м² (тип × район) × площадь × год × состояние × энергокласс × отопление
- *          × опции (суммарно ограничены потолком) × этаж/лифт или участок → диапазон ±RANGE_PERCENT.
+ *          × опции (суммарно ограничены потолком) × этаж/лифт или участок → диапазон (RANGE_LOW_PCT / RANGE_HIGH_PCT).
  */
 import * as cfg from './config.ts';
 import type {
-  Bathrooms, Cellar, Condition, District, EnergyClass, Erbbaurecht, Heating, Kitchen,
-  Occupancy, Option, PropertyType,
+  Bathrooms, Cellar, CommercialType, Condition, District, EnergyClass, Erbbaurecht, GarageType,
+  Heating, Kitchen, Occupancy, Option, ParkingCounts, ParkingKind, PropertyType, Servicing,
 } from './config.ts';
 
 export interface CalcInput {
   type: PropertyType;
-  district: District;
-  area: number; // жилая площадь, м²
-  rooms: number;
-  yearBuilt: number;
+  district?: District; // у Gewerbe / Sonstiges района нет
+  area?: number; // жилая площадь, м² (только жилые типы)
+  rooms?: number;
+  yearBuilt?: number;
   plot?: number; // площадь участка, м² (дома)
   floor?: number; // этаж, 0 = EG (квартира)
   lift?: boolean; // лифт (квартира)
-  condition: Condition;
-  energy: EnergyClass;
-  heating: Heating;
+  condition?: Condition;
+  energy?: EnergyClass;
+  heating?: Heating;
   /** Необязательные опции-галочки; неприменимые к типу объекта игнорируются. */
   options: Option[];
   kitchen?: Kitchen;
@@ -30,23 +30,37 @@ export interface CalcInput {
   occupancy?: Occupancy;
   /** Свободный текст при district = 'other' (только для заявки, на расчёт не влияет). */
   districtOther?: string;
+  /** Парковка при жилом объекте (шаг 4): количество 0–4 по видам. */
+  parking?: ParkingCounts;
+  /** Grundstück: Erschließung (площадь — в plot). */
+  servicing?: Servicing;
+  /** Garage / Stellplatz: тип и количество 1–4. */
+  garageType?: GarageType;
+  garageCount?: number;
+  /** Gewerbe / Sonstiges: подтип и описание (только для заявки). */
+  commercialType?: CommercialType;
+  commercialText?: string;
 }
 
 export type CalcErrorCode =
-  | 'area' | 'rooms' | 'year' | 'plot' | 'floor';
+  | 'area' | 'rooms' | 'year' | 'plot' | 'floor' | 'servicing' | 'garageType' | 'garageCount';
 
 export interface CalcResult {
   pricePerSqm: number; // расчётная цена за м², округлена
   pricePerSqmMin: number;
   pricePerSqmMax: number;
   value: number; // расчётное значение до округления диапазона (без округления)
+  mid: number; // ориентировочная цена (середина), кратна ROUND_TO_EUR
   min: number; // нижняя граница, кратна ROUND_TO_EUR
   max: number;
+  /** Показывать цену за м² (жилые типы и Grundstück); у Garage — нет. */
+  showPerSqm: boolean;
   /** Поправка за опции после потолка и до него (для тестов и прозрачности). */
   optionsFactor: number;
   optionsFactorRaw: number;
-  /** Erbbaurecht = да: калькулятор не применим, нужна индивидуальная оценка. */
+  /** Калькулятор не применим (Erbbaurecht = да или Gewerbe / Sonstiges): нужна индивидуальная оценка. */
   notApplicable: boolean;
+  notApplicableReason: 'erbbaurecht' | 'commercial' | null;
 }
 
 export type CalcOutcome =
@@ -63,10 +77,24 @@ export const validateInput = (
   now = new Date().getFullYear(),
 ): Partial<Record<CalcErrorCode, true>> => {
   const e: Partial<Record<CalcErrorCode, true>> = {};
+  if (i.type === 'commercial') return e; // расчёта нет
+  if (i.type === 'land') {
+    const l = cfg.LIMITS.landPlot;
+    if (!isNum(i.plot) || i.plot < l.min || i.plot > l.max) e.plot = true;
+    if (!i.servicing || !cfg.SERVICINGS.includes(i.servicing)) e.servicing = true;
+    return e;
+  }
+  if (i.type === 'garage') {
+    if (!i.garageType || !cfg.GARAGE_TYPES.includes(i.garageType)) e.garageType = true;
+    if (!isInt(i.garageCount) || !cfg.GARAGE_COUNTS.includes(i.garageCount)) e.garageCount = true;
+    return e;
+  }
   const house = i.type ? cfg.isHouse(i.type) : false;
-  const a = house ? cfg.LIMITS.areaHouse : cfg.LIMITS.areaApartment;
+  const multi = i.type === 'multiFamily';
+  const a = multi ? cfg.LIMITS.areaMultiFamily : house ? cfg.LIMITS.areaHouse : cfg.LIMITS.areaApartment;
+  const r = multi ? cfg.LIMITS.roomsMultiFamily : cfg.LIMITS.rooms;
   if (!isNum(i.area) || i.area < a.min || i.area > a.max) e.area = true;
-  if (!isInt(i.rooms) || i.rooms < cfg.LIMITS.rooms.min || i.rooms > cfg.LIMITS.rooms.max) e.rooms = true;
+  if (!isInt(i.rooms) || i.rooms < r.min || i.rooms > r.max) e.rooms = true;
   if (!isInt(i.yearBuilt) || i.yearBuilt < cfg.LIMITS.yearMin || i.yearBuilt > now + cfg.LIMITS.yearFutureYears) {
     e.year = true;
   }
@@ -90,9 +118,22 @@ const floorFactor = (floor: number, lift: boolean) => {
   return lift ? f.upperWithLift : f.upperNoLift;
 };
 
+/**
+ * Парковка в составе жилого объекта: надбавка за вид = bonus × (1 + d + d² …) для n единиц
+ * (каждая следующая даёт долю d = PARKING_DECAY), сумма по видам ограничена потолком группы.
+ */
+export const parkingFactor = (parking: ParkingCounts | undefined) => {
+  let bonus = 0;
+  for (const k of cfg.PARKING_KINDS as ParkingKind[]) {
+    const n = Math.min(cfg.PARKING_MAX_COUNT, Math.max(0, Math.floor(parking?.[k] ?? 0)));
+    for (let u = 0; u < n; u++) bonus += cfg.PARKING_FIRST_UNIT_BONUS[k] * cfg.PARKING_DECAY ** u;
+  }
+  return Math.min(cfg.PARKING_TOTAL_LIMITS.max, 1 + bonus);
+};
+
 /** Поправка за опции: произведение применимых множителей, ограниченное отдельным потолком. */
 export const optionsAdjustment = (input: CalcInput) => {
-  let raw = 1;
+  let raw = parkingFactor(input.parking);
   for (const o of new Set(input.options)) {
     if (cfg.optionApplies(o, input.type)) raw *= cfg.OPTION_FACTOR[o];
   }
@@ -104,39 +145,75 @@ export const optionsAdjustment = (input: CalcInput) => {
   return { raw, clamped: Math.min(max, Math.max(min, raw)) };
 };
 
+/** Диапазон вокруг значения: проценты из конфигурации, округление до ROUND_TO_EUR. */
+const finish = (
+  value: number, perSqm: number, areaForSqm: number | null,
+  extra: Pick<CalcResult, 'optionsFactor' | 'optionsFactorRaw'>,
+  erbbau: boolean,
+): CalcResult => {
+  const min = roundTo(value * (1 - cfg.RANGE_LOW_PCT), cfg.ROUND_TO_EUR);
+  const max = roundTo(value * (1 + cfg.RANGE_HIGH_PCT), cfg.ROUND_TO_EUR);
+  const sq = areaForSqm ?? 1;
+  return {
+    value,
+    mid: roundTo(value, cfg.ROUND_TO_EUR),
+    min,
+    max,
+    showPerSqm: areaForSqm !== null,
+    ...extra,
+    notApplicable: erbbau,
+    notApplicableReason: erbbau ? 'erbbaurecht' : null,
+    pricePerSqm: roundTo(perSqm, cfg.ROUND_SQM_TO_EUR),
+    pricePerSqmMin: roundTo(min / sq, cfg.ROUND_SQM_TO_EUR),
+    pricePerSqmMax: roundTo(max / sq, cfg.ROUND_SQM_TO_EUR),
+  };
+};
+
 export const calculate = (input: CalcInput, now = new Date().getFullYear()): CalcOutcome => {
   const errors = validateInput(input, now);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
+  const neutral = { optionsFactor: 1, optionsFactorRaw: 1 };
 
-  const house = cfg.isHouse(input.type);
+  if (input.type === 'commercial') {
+    // расчёта нет: только индивидуальная оценка
+    return {
+      ok: true,
+      result: {
+        ...finish(0, 0, null, neutral, false), notApplicable: true, notApplicableReason: 'commercial',
+      },
+    };
+  }
+
+  if (input.type === 'land') {
+    const dist = input.district ?? 'other';
+    const perSqm = cfg.LAND_PRICE_PER_SQM[dist] * cfg.SERVICING_FACTOR[input.servicing!];
+    return { ok: true, result: finish(perSqm * input.plot!, perSqm, input.plot!, neutral, false) };
+  }
+
+  if (input.type === 'garage') {
+    const unit = cfg.GARAGE_PRICE_PER_UNIT[input.garageType!] * cfg.DISTRICT_FACTOR[input.district ?? 'other'];
+    return { ok: true, result: finish(unit * input.garageCount!, unit, null, neutral, false) };
+  }
+
+  const type = input.type as cfg.ResidentialType;
+  const house = cfg.isHouse(type);
   const opts = optionsAdjustment(input);
 
   let adjust =
-    yearFactor(input.yearBuilt) *
-    cfg.CONDITION_FACTOR[input.condition] *
-    cfg.ENERGY_FACTOR[input.energy] *
-    cfg.HEATING_FACTOR[input.heating] *
+    yearFactor(input.yearBuilt!) *
+    cfg.CONDITION_FACTOR[input.condition!] *
+    cfg.ENERGY_FACTOR[input.energy!] *
+    cfg.HEATING_FACTOR[input.heating!] *
     opts.clamped;
   adjust *= house ? plotFactor(input.plot!) : floorFactor(input.floor!, !!input.lift);
   adjust = Math.min(cfg.TOTAL_FACTOR_LIMITS.max, Math.max(cfg.TOTAL_FACTOR_LIMITS.min, adjust));
 
-  const perSqm = cfg.BASE_PRICE_PER_SQM[input.type] * cfg.DISTRICT_FACTOR[input.district] * adjust;
-  const value = perSqm * input.area;
-  const min = roundTo(value * (1 - cfg.RANGE_PERCENT), cfg.ROUND_TO_EUR);
-  const max = roundTo(value * (1 + cfg.RANGE_PERCENT), cfg.ROUND_TO_EUR);
-
+  const perSqm = cfg.BASE_PRICE_PER_SQM[type] * cfg.DISTRICT_FACTOR[input.district!] * adjust;
   return {
     ok: true,
-    result: {
-      value,
-      optionsFactor: opts.clamped,
-      optionsFactorRaw: opts.raw,
-      notApplicable: input.erbbaurecht === 'yes',
-      min,
-      max,
-      pricePerSqm: roundTo(perSqm, cfg.ROUND_SQM_TO_EUR),
-      pricePerSqmMin: roundTo(min / input.area, cfg.ROUND_SQM_TO_EUR),
-      pricePerSqmMax: roundTo(max / input.area, cfg.ROUND_SQM_TO_EUR),
-    },
+    result: finish(
+      perSqm * input.area!, perSqm, input.area!,
+      { optionsFactor: opts.clamped, optionsFactorRaw: opts.raw }, input.erbbaurecht === 'yes',
+    ),
   };
 };

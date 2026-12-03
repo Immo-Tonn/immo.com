@@ -514,13 +514,16 @@
     "introNote": "Unverbindliche Orientierung – kein Gutachten und keine individuelle Bewertung.",
     "stepOf": "Schritt {{current}} von {{total}}",
     "progress": "Fortschritt",
-    "stepNames": [
-      "Objektart",
-      "Stadtteil",
-      "Eckdaten",
-      "Zustand",
-      "Ergebnis"
-    ],
+    "stepNames": {
+      "type": "Objektart",
+      "district": "Stadtteil",
+      "details": "Eckdaten",
+      "equipment": "Zustand",
+      "result": "Ergebnis",
+      "land": "Grundstück",
+      "garage": "Garage / Stellplatz",
+      "commercial": "Anfrage"
+    },
     "back": "Zurück",
     "next": "Weiter",
     "showResult": "Preisorientierung anzeigen",
@@ -534,7 +537,11 @@
         "apartment": "Wohnung",
         "house": "Einfamilienhaus",
         "doubleHouse": "Doppelhaushälfte",
-        "rowHouse": "Reihenhaus"
+        "rowHouse": "Reihenhaus",
+        "multiFamily": "Mehrfamilienhaus",
+        "land": "Grundstück (Baugrundstück)",
+        "garage": "Garage / Stellplatz",
+        "commercial": "Gewerbe / Sonstiges"
       }
     },
     "step2": {
@@ -609,7 +616,7 @@
       "clear": "Auswahl aufheben",
       "groups": {
         "outdoor": "Außenbereiche",
-        "equipment": "Boden und Ausstattung",
+        "equipment": "Ausstattung",
         "bath": "Bäder",
         "cellar": "Keller und Nebenräume",
         "parking": "Parken",
@@ -635,10 +642,6 @@
         "guestWc": "Gäste-WC",
         "storage": "Abstellraum",
         "atticConverted": "Ausgebauter Dachboden",
-        "parkingSpace": "Stellplatz",
-        "garage": "Garage",
-        "undergroundGarage": "Tiefgarage",
-        "carport": "Carport",
         "photovoltaic": "Photovoltaik",
         "solarThermal": "Solarthermie",
         "insulation": "Fassaden- / Dachdämmung",
@@ -675,7 +678,14 @@
       "occupancies": {
         "selfUsed": "Selbstgenutzt oder leerstehend",
         "rented": "Vermietet"
-      }
+      },
+      "parkingKinds": {
+        "parkingSpace": "Stellplatz",
+        "garage": "Garage",
+        "undergroundGarage": "Tiefgarage",
+        "carport": "Carport"
+      },
+      "countLabel": "Anzahl"
     },
     "result": {
       "title": "Ihre Preisorientierung",
@@ -683,13 +693,17 @@
       "perSqm": "Preis pro m²",
       "for": "Orientierungswert für: {{summary}}",
       "erbbauTitle": "Individuelle Bewertung erforderlich",
-      "erbbauText": "Bei einem Grundstück mit Erbbaurecht ist dieser Rechner nicht geeignet: Der Wert hängt stark von Restlaufzeit, Erbbauzins und Vertragsbedingungen ab. Wir nennen deshalb keine Preisspanne. Bitte fordern Sie eine individuelle Bewertung an."
+      "erbbauText": "Bei einem Grundstück mit Erbbaurecht ist dieser Rechner nicht geeignet: Der Wert hängt stark von Restlaufzeit, Erbbauzins und Vertragsbedingungen ab. Wir nennen deshalb keine Preisspanne. Bitte fordern Sie eine individuelle Bewertung an.",
+      "estimate": "Orientierungspreis",
+      "from": "von",
+      "to": "bis",
+      "approx": "ca."
     },
     "hinweis": {
       "title": "Wichtiger Hinweis",
       "p1": "Diese Berechnung ist eine unverbindliche, überschlägige Orientierung und kein Verkehrswertgutachten im Sinne von § 194 BauGB / ImmoWertV. Sie ersetzt keine individuelle Bewertung durch einen Sachverständigen oder Makler.",
       "p2": "Grundlage sind Durchschnittswerte des Gutachterausschusses für Grundstückswerte in der Stadt Münster (Grundstücksmarktbericht 2026, Berichtsjahr 2025, Quelle: BORIS.NRW, Datenlizenz Deutschland – Zero – Version 2.0). Datenstand: {{stand}}.",
-      "p3": "Der tatsächliche Wert kann je nach Lage, Zustand, Ausstattung, Grundriss, Rechten und Lasten sowie der aktuellen Marktentwicklung deutlich abweichen. Die angegebene Spanne von ±{{percent}} % ist keine Garantie; Abweichungen darüber hinaus sind möglich.",
+      "p3": "Der tatsächliche Wert kann je nach Lage, Zustand, Ausstattung, Grundriss, Rechten und Lasten sowie der aktuellen Marktentwicklung deutlich abweichen. Die angegebene Spanne (rund {{low}} % unter bis {{high}} % über dem Orientierungspreis) ist keine Garantie; Abweichungen darüber hinaus sind möglich.",
       "p4": "Für die Richtigkeit, Vollständigkeit und Aktualität der Angaben und Ergebnisse übernehmen wir keine Gewähr und keine Haftung, soweit gesetzlich zulässig. Das Ergebnis stellt weder ein Angebot noch eine Anlage-, Steuer- oder Rechtsberatung dar.",
       "p5": "Ihre Eingaben im Rechner werden nicht gespeichert. Nur wenn Sie eine genaue Bewertung anfragen, werden Ihre Angaben und Kontaktdaten zur Bearbeitung der Anfrage übermittelt (siehe <privacy>Datenschutzerklärung</privacy>)."
     },
@@ -715,6 +729,43 @@
       "submitError": "Fehler beim Versenden. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
       "successTitle": "Vielen Dank für Ihre Anfrage!",
       "successText": "Ihre Angaben sind bei uns eingegangen. Wir melden uns zeitnah bei Ihnen."
+    },
+    "landStep": {
+      "heading": "Angaben zum Grundstück",
+      "servicingLabel": "Erschließung",
+      "servicings": {
+        "full": "Voll erschlossen",
+        "partial": "Teilweise erschlossen",
+        "none": "Nicht erschlossen"
+      },
+      "note": "Berechnet wird ein unbebautes Baugrundstück."
+    },
+    "garageStep": {
+      "heading": "Garage oder Stellplatz",
+      "typeLabel": "Art",
+      "types": {
+        "single": "Einzelgarage",
+        "double": "Doppelgarage",
+        "underground": "Tiefgaragenstellplatz",
+        "space": "Stellplatz",
+        "carport": "Carport"
+      },
+      "countLabel": "Anzahl"
+    },
+    "commercial": {
+      "heading": "Für diese Objektart erstellen wir eine individuelle Einschätzung",
+      "text": "Gewerbeimmobilien, Ferienobjekte und Sonderfälle lassen sich nicht seriös per Rechner einordnen. Beschreiben Sie Ihr Objekt kurz – Andreas Tonn meldet sich persönlich bei Ihnen.",
+      "typeLabel": "Art der Immobilie",
+      "types": {
+        "office": "Büro",
+        "shop": "Laden / Ladenlokal",
+        "holiday": "Ferienimmobilie",
+        "warehouse": "Lager / Halle",
+        "gastro": "Gastronomie",
+        "other": "Sonstiges"
+      },
+      "descLabel": "Kurzbeschreibung (optional)",
+      "descHint": "Maximal {{max}} Zeichen. Bitte keine Zeilenumbrüche."
     }
   },
   "salesPage": {

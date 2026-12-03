@@ -498,13 +498,16 @@
     "introNote": "A non-binding guide – not a valuation report and not an individual appraisal.",
     "stepOf": "Step {{current}} of {{total}}",
     "progress": "Progress",
-    "stepNames": [
-      "Property type",
-      "District",
-      "Key facts",
-      "Condition",
-      "Result"
-    ],
+    "stepNames": {
+      "type": "Property type",
+      "district": "District",
+      "details": "Key facts",
+      "equipment": "Condition",
+      "result": "Result",
+      "land": "Plot",
+      "garage": "Garage / parking",
+      "commercial": "Enquiry"
+    },
     "back": "Back",
     "next": "Next",
     "showResult": "Show price guide",
@@ -518,7 +521,11 @@
         "apartment": "Apartment",
         "house": "Detached house",
         "doubleHouse": "Semi-detached house",
-        "rowHouse": "Terraced house"
+        "rowHouse": "Terraced house",
+        "multiFamily": "Multi-family house",
+        "land": "Plot of land (building plot)",
+        "garage": "Garage / parking space",
+        "commercial": "Commercial / other"
       }
     },
     "step2": {
@@ -593,7 +600,7 @@
       "clear": "Clear selection",
       "groups": {
         "outdoor": "Outdoor areas",
-        "equipment": "Flooring and features",
+        "equipment": "Features",
         "bath": "Bathrooms",
         "cellar": "Basement and extra rooms",
         "parking": "Parking",
@@ -619,10 +626,6 @@
         "guestWc": "Guest WC",
         "storage": "Storage room",
         "atticConverted": "Converted attic",
-        "parkingSpace": "Parking space",
-        "garage": "Garage",
-        "undergroundGarage": "Underground garage",
-        "carport": "Carport",
         "photovoltaic": "Photovoltaics",
         "solarThermal": "Solar thermal",
         "insulation": "Facade / roof insulation",
@@ -659,7 +662,14 @@
       "occupancies": {
         "selfUsed": "Owner-occupied or vacant",
         "rented": "Rented out"
-      }
+      },
+      "parkingKinds": {
+        "parkingSpace": "Parking space",
+        "garage": "Garage",
+        "undergroundGarage": "Underground garage",
+        "carport": "Carport"
+      },
+      "countLabel": "Number"
     },
     "result": {
       "title": "Your price guide",
@@ -667,13 +677,17 @@
       "perSqm": "Price per m²",
       "for": "Guide value for: {{summary}}",
       "erbbauTitle": "Individual valuation required",
-      "erbbauText": "This calculator is not suitable for a property held under a heritable building right (Erbbaurecht): the value depends heavily on the remaining term, ground rent and contract terms. We therefore do not show a price range. Please request an individual valuation."
+      "erbbauText": "This calculator is not suitable for a property held under a heritable building right (Erbbaurecht): the value depends heavily on the remaining term, ground rent and contract terms. We therefore do not show a price range. Please request an individual valuation.",
+      "estimate": "Price guide",
+      "from": "from",
+      "to": "to",
+      "approx": "approx."
     },
     "hinweis": {
       "title": "Important notice",
       "p1": "This calculation is a non-binding, rough guide and not a market value report within the meaning of § 194 BauGB / ImmoWertV (German Building Code / Property Valuation Ordinance). It does not replace an individual valuation by a certified expert or estate agent.",
       "p2": "It is based on average values published by the Committee of Valuation Experts for the City of Münster (Grundstücksmarktbericht 2026, reporting year 2025, source: BORIS.NRW, Data licence Germany – Zero – Version 2.0). Data as of: {{stand}}.",
-      "p3": "The actual value can differ significantly depending on location, condition, features, floor plan, rights and encumbrances and current market developments. The stated range of ±{{percent}} % is not a guarantee; larger deviations are possible.",
+      "p3": "The actual value can differ significantly depending on location, condition, features, floor plan, rights and encumbrances and current market developments. The stated range (about {{low}} % below to {{high}} % above the price guide) is not a guarantee; larger deviations are possible.",
       "p4": "To the extent permitted by law, we accept no warranty or liability for the accuracy, completeness or timeliness of the information and results. The result is neither an offer nor investment, tax or legal advice.",
       "p5": "Your entries in the calculator are not stored. Your details and contact data are only transmitted for processing if you request a detailed valuation (see <privacy>Privacy Policy</privacy>)."
     },
@@ -699,6 +713,43 @@
       "submitError": "Sending failed. Please try again or give us a call.",
       "successTitle": "Thank you for your request!",
       "successText": "We have received your details and will get back to you shortly."
+    },
+    "landStep": {
+      "heading": "Plot details",
+      "servicingLabel": "Utilities and access (Erschließung)",
+      "servicings": {
+        "full": "Fully serviced",
+        "partial": "Partly serviced",
+        "none": "Not serviced"
+      },
+      "note": "The calculation assumes an undeveloped building plot."
+    },
+    "garageStep": {
+      "heading": "Garage or parking space",
+      "typeLabel": "Type",
+      "types": {
+        "single": "Single garage",
+        "double": "Double garage",
+        "underground": "Underground parking space",
+        "space": "Parking space",
+        "carport": "Carport"
+      },
+      "countLabel": "Number"
+    },
+    "commercial": {
+      "heading": "For this property type we prepare an individual assessment",
+      "text": "Commercial properties, holiday properties and special cases cannot be assessed reliably by a calculator. Briefly describe your property – Andreas Tonn will contact you personally.",
+      "typeLabel": "Type of property",
+      "types": {
+        "office": "Office",
+        "shop": "Shop / retail unit",
+        "holiday": "Holiday property",
+        "warehouse": "Warehouse / hall",
+        "gastro": "Hospitality",
+        "other": "Other"
+      },
+      "descLabel": "Short description (optional)",
+      "descHint": "Maximum {{max}} characters. Please no line breaks."
     }
   },
   "salesPage": {

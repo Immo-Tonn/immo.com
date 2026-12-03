@@ -3,13 +3,14 @@ import type { FormEvent, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from '@shared/lib/localeRouter';
 import {
-  BATHROOMS, CELLARS, CONDITIONS, DISTRICTS, DISTRICT_OTHER_MAX, ENERGY_CLASSES, ERBBAURECHT,
-  HEATINGS, KITCHENS, LIMITS, OCCUPANCIES, OPTION_GROUPS, PROPERTY_TYPES, RANGE_PERCENT, STAND,
-  isHouse, optionApplies,
+  BATHROOMS, CELLARS, COMMERCIAL_TEXT_MAX, COMMERCIAL_TYPES, CONDITIONS, DISTRICTS,
+  DISTRICT_OTHER_MAX, ENERGY_CLASSES, ERBBAURECHT, GARAGE_COUNTS, GARAGE_TYPES, HEATINGS, KITCHENS,
+  LIMITS, OCCUPANCIES, OPTION_GROUPS, PARKING_KINDS, PARKING_MAX_COUNT, PROPERTY_TYPES,
+  RANGE_HIGH_PCT, RANGE_LOW_PCT, SERVICINGS, STAND, isHouse, optionApplies,
 } from '../model/config';
 import type {
-  Bathrooms, Cellar, Condition, District, EnergyClass, Erbbaurecht, Heating, Kitchen,
-  Occupancy, Option, PropertyType,
+  Bathrooms, Cellar, CommercialType, Condition, District, EnergyClass, Erbbaurecht, GarageType,
+  Heating, Kitchen, Occupancy, Option, ParkingKind, PropertyType, Servicing,
 } from '../model/config';
 import { sanitizeDistrictOther } from '../model/leadMessage';
 import { calculate, validateInput } from '../model/calculate';
@@ -18,7 +19,14 @@ import { trackCalculator } from '../model/analytics';
 import LeadForm from './LeadForm';
 import styles from './ValueCalculator.module.css';
 
-const TOTAL_STEPS = 5;
+/** Шаги зависят от типа объекта; число шагов в индикаторе подстраивается. */
+type StepKey = 'type' | 'district' | 'details' | 'equipment' | 'land' | 'garage' | 'commercial' | 'result';
+const flowFor = (type: PropertyType | ''): StepKey[] => {
+  if (type === 'land') return ['type', 'district', 'land', 'result'];
+  if (type === 'garage') return ['type', 'garage', 'district', 'result'];
+  if (type === 'commercial') return ['type', 'commercial'];
+  return ['type', 'district', 'details', 'equipment', 'result'];
+};
 
 /** Всё, что пользователь вводит, живёт только в памяти этого компонента (не сохраняется). */
 interface Draft {
@@ -35,6 +43,12 @@ interface Draft {
   energy: EnergyClass | '';
   heating: Heating | '';
   options: Option[];
+  parking: Record<ParkingKind, number>;
+  servicing: Servicing | '';
+  garageType: GarageType | '';
+  garageCount: number;
+  commercialType: CommercialType | '';
+  commercialText: string;
   kitchen: Kitchen | '';
   bathrooms: Bathrooms | '';
   cellar: Cellar | '';
@@ -44,6 +58,8 @@ interface Draft {
 const EMPTY: Draft = {
   type: '', district: '', districtOther: '', area: '', rooms: '', year: '', plot: '', floor: '',
   lift: false, condition: '', energy: '', heating: '', options: [],
+  parking: { parkingSpace: 0, garage: 0, undergroundGarage: 0, carport: 0 },
+  servicing: '', garageType: '', garageCount: 1, commercialType: '', commercialText: '',
   kitchen: '', bathrooms: '', cellar: '', erbbau: '', occupancy: '',
 };
 
@@ -52,35 +68,64 @@ type FieldKey = CalcErrorCode | 'type' | 'district' | 'condition' | 'energy' | '
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s.trim().replace(',', '.')));
 
 const toInput = (d: Draft): CalcInput | null => {
-  if (!d.type || !d.district || !d.condition || !d.energy || !d.heating) return null;
+  if (!d.type) return null;
+  const base = { type: d.type, options: [] as Option[] };
+  if (d.type === 'commercial') {
+    return {
+      ...base,
+      commercialType: d.commercialType || undefined,
+      commercialText: d.commercialText,
+    };
+  }
+  const districtOther =
+    d.district === 'other' ? sanitizeDistrictOther(d.districtOther).trim() || undefined : undefined;
+  if (!d.district) return null;
+  if (d.type === 'land') {
+    return d.servicing
+      ? { ...base, district: d.district, districtOther, plot: num(d.plot), servicing: d.servicing }
+      : null;
+  }
+  if (d.type === 'garage') {
+    return d.garageType
+      ? { ...base, district: d.district, districtOther, garageType: d.garageType, garageCount: d.garageCount }
+      : null;
+  }
+  if (!d.condition || !d.energy || !d.heating) return null;
   return {
-    type: d.type, district: d.district, area: num(d.area), rooms: num(d.rooms),
-    yearBuilt: num(d.year),
+    ...base, district: d.district, districtOther,
+    area: num(d.area), rooms: num(d.rooms), yearBuilt: num(d.year),
     plot: isHouse(d.type) ? num(d.plot) : undefined,
     floor: d.type === 'apartment' ? num(d.floor) : undefined,
     lift: d.type === 'apartment' ? d.lift : undefined,
     condition: d.condition, energy: d.energy, heating: d.heating,
     options: d.options.filter(o => optionApplies(o, d.type as PropertyType)),
+    parking: d.parking,
     kitchen: d.kitchen || undefined,
     bathrooms: d.bathrooms || undefined,
     cellar: d.cellar || undefined,
     erbbaurecht: d.erbbau || undefined,
     occupancy: d.occupancy || undefined,
-    districtOther:
-      d.district === 'other' ? sanitizeDistrictOther(d.districtOther).trim() || undefined : undefined,
   };
 };
 
-const stepErrors = (step: number, d: Draft): Partial<Record<FieldKey, true>> => {
-  if (step === 1) return d.type ? {} : { type: true };
-  if (step === 2) return d.district ? {} : { district: true };
-  if (step === 3) {
+const stepErrors = (key: StepKey, d: Draft): Partial<Record<FieldKey, true>> => {
+  if (key === 'type') return d.type ? {} : { type: true };
+  if (key === 'district') return d.district ? {} : { district: true };
+  if (key === 'details') {
     return validateInput({
       type: d.type || undefined, area: num(d.area), rooms: num(d.rooms),
       yearBuilt: num(d.year), plot: num(d.plot), floor: num(d.floor),
     });
   }
-  if (step === 4) {
+  if (key === 'land') {
+    return validateInput({ type: 'land', plot: num(d.plot), servicing: d.servicing || undefined });
+  }
+  if (key === 'garage') {
+    return validateInput({
+      type: 'garage', garageType: d.garageType || undefined, garageCount: d.garageCount,
+    });
+  }
+  if (key === 'equipment') {
     const e: Partial<Record<FieldKey, true>> = {};
     if (!d.condition) e.condition = true;
     if (!d.energy) e.energy = true;
@@ -96,10 +141,44 @@ const standText = (lang: string) => {
   return lang === 'en' ? STAND.configDate : `${d}.${m}.${y}`;
 };
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Число «считается с нуля» до значения (≈700 мс, ease-out). При reduce-motion — сразу итог.
+ *  Для скринридеров всегда отдаётся итоговое значение. */
+const CountUp = ({ value, format }: { value: number; format: (v: number) => string }) => {
+  const [shown, setShown] = useState(() => (prefersReducedMotion() ? value : 0));
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setShown(value);
+      return;
+    }
+    const DURATION = 700;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / DURATION);
+      const eased = 1 - (1 - p) ** 3;
+      setShown(Math.round((value * eased) / 1000) * 1000);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setShown(value);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return (
+    <>
+      <span className={styles.srOnly}>{format(value)}</span>
+      <span aria-hidden="true" className={styles.num}>{format(shown)}</span>
+    </>
+  );
+};
+
 const ValueCalculator = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.language?.split('-')[0] ?? 'de') as keyof typeof LOCALES;
   const [step, setStep] = useState(1);
+  const [animate, setAnimate] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [showErrors, setShowErrors] = useState(false);
   const started = useRef(false);
@@ -117,11 +196,14 @@ const ValueCalculator = () => {
       return next;
     });
 
-  const errors = showErrors ? stepErrors(step, draft) : {};
+  const flow = useMemo(() => flowFor(draft.type), [draft.type]);
+  const total = flow.length;
+  const stepKey: StepKey = flow[Math.min(step, total) - 1] ?? 'type';
+  const errors = showErrors ? stepErrors(stepKey, draft) : {};
   const input = useMemo(() => toInput(draft), [draft]);
   const outcome = useMemo(
-    () => (step === TOTAL_STEPS && input ? calculate(input) : null),
-    [step, input],
+    () => ((stepKey === 'result' || stepKey === 'commercial') && input ? calculate(input) : null),
+    [stepKey, input],
   );
 
   // фокус на заголовок нового шага (клавиатура и скринридеры) + показ верха мастера
@@ -133,8 +215,8 @@ const ValueCalculator = () => {
     headingRef.current?.focus({ preventScroll: true });
     rootRef.current?.scrollIntoView({ block: 'start' });
     trackCalculator({ name: 'calculator_step', step });
-    if (step === TOTAL_STEPS) trackCalculator({ name: 'calculator_result_view' });
-  }, [step]);
+    if (stepKey === 'result') trackCalculator({ name: 'calculator_result_view' });
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markStarted = () => {
     if (started.current) return;
@@ -144,20 +226,23 @@ const ValueCalculator = () => {
 
   const goNext = (e: FormEvent) => {
     e.preventDefault();
-    if (Object.keys(stepErrors(step, draft)).length > 0) {
+    if (Object.keys(stepErrors(stepKey, draft)).length > 0) {
       setShowErrors(true);
       return;
     }
     setShowErrors(false);
-    setStep(s => s + 1);
+    setAnimate(true);
+    setStep(s => Math.min(total, s + 1));
   };
   const goBack = () => {
     setShowErrors(false);
+    setAnimate(true);
     setStep(s => Math.max(1, s - 1));
   };
   const restart = () => {
     setDraft(EMPTY);
     setShowErrors(false);
+    setAnimate(true);
     setStep(1);
   };
 
@@ -166,6 +251,8 @@ const ValueCalculator = () => {
     style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
   });
   const nf = new Intl.NumberFormat(LOCALES[lang] ?? 'de-DE');
+  const pctFmt = new Intl.NumberFormat(LOCALES[lang] ?? 'de-DE', { maximumFractionDigits: 1 });
+  const pct = (x: number) => pctFmt.format(x * 100);
 
   // обычная функция, а не компонент: иначе h2 пересоздавался бы при каждом вводе
   const heading = (text: ReactNode) => (
@@ -245,6 +332,26 @@ const ValueCalculator = () => {
   const labelsOf = (key: string) =>
     t(key, { returnObjects: true }) as unknown as Record<string, string>;
 
+  /** Сегменты-степпер «0/1/2/3/4»: радиогруппа, тач-цель ≥ 48px. */
+  const segmented = (
+    name: string, legend: string, values: number[], current: number,
+    onPick: (n: number) => void, visibleLegend?: boolean,
+  ) => (
+    <fieldset className={styles.sub}>
+      <legend className={visibleLegend ? styles.subLegend : styles.srOnly}>{legend}</legend>
+      <div className={styles.segmented} style={{ gridTemplateColumns: `repeat(${values.length}, minmax(0, 1fr))` }}>
+        {values.map(n => (
+          <label key={n} className={styles.segOption}>
+            <input
+              type="radio" name={name} value={n} checked={current === n} onChange={() => onPick(n)}
+            />
+            <span>{n}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
   const toggleOption = (o: Option, on: boolean) =>
     set('options', on ? [...draft.options, o] : draft.options.filter(x => x !== o));
 
@@ -290,7 +397,7 @@ const ValueCalculator = () => {
     </div>
   );
 
-  const groupBlock = (id: string, all: Option[]) => {
+  const groupBlock = (id: string, all: Option[], index: number) => {
     if (!draft.type) return null;
     const opts = all.filter(o => optionApplies(o, draft.type as PropertyType));
     const liftTile = id === 'comfort' && !house ? (
@@ -302,15 +409,41 @@ const ValueCalculator = () => {
       </label>
     ) : null;
     const s4 = (k: string) => labelsOf(`valueCalculator.step4.${k}`);
-    const hasSub = ['equipment', 'bath', 'cellar', 'legal'].includes(id);
+    const hasSub = ['equipment', 'bath', 'cellar', 'legal', 'parking'].includes(id);
     if (opts.length === 0 && !liftTile && !hasSub) return null; // нет применимых опций к этому типу
     return (
-      <fieldset key={id} className={styles.block}>
+      <fieldset
+        key={id} className={styles.block}
+        style={{ '--i': Math.min(index, 5) } as React.CSSProperties}
+      >
         <legend className={styles.blockTitle}>{t(`valueCalculator.step4.groups.${id}`)}</legend>
         {id === 'legal' &&
           optionalRadio('erbbau', t('valueCalculator.step4.erbbauLabel'), ERBBAURECHT,
             draft.erbbau, s4('erbbau'), v => set('erbbau', v))}
         {(opts.length > 0 || liftTile) && checkList(opts, liftTile)}
+        {id === 'parking' &&
+          PARKING_KINDS.map(k => (
+            <fieldset key={k} className={styles.sub}>
+              <legend className={styles.subLegend}>
+                {t(`valueCalculator.step4.parkingKinds.${k}`)}
+                <span className={styles.segCaption}> · {t('valueCalculator.step4.countLabel')}</span>
+              </legend>
+              <div
+                className={styles.segmented}
+                style={{ gridTemplateColumns: `repeat(${PARKING_MAX_COUNT + 1}, minmax(0, 1fr))` }}
+              >
+                {Array.from({ length: PARKING_MAX_COUNT + 1 }, (_, n) => (
+                  <label key={n} className={styles.segOption}>
+                    <input
+                      type="radio" name={`parking-${k}`} value={n} checked={draft.parking[k] === n}
+                      onChange={() => set('parking', { ...draft.parking, [k]: n })}
+                    />
+                    <span>{n}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
         {id === 'equipment' &&
           optionalRadio('kitchen', t('valueCalculator.step4.kitchenLabel'), KITCHENS,
             draft.kitchen, s4('kitchens'), v => set('kitchen', v))}
@@ -340,21 +473,32 @@ const ValueCalculator = () => {
     </div>
   );
 
-  const stepNames = labelsOf('valueCalculator.stepNames') as unknown as string[];
+  const stepNames = labelsOf('valueCalculator.stepNames');
   const lim = LIMITS;
-  const areaLim = house ? lim.areaHouse : lim.areaApartment;
+  const multi = draft.type === 'multiFamily';
+  const areaLim = multi ? lim.areaMultiFamily : house ? lim.areaHouse : lim.areaApartment;
+  const roomsLim = multi ? lim.roomsMultiFamily : lim.rooms;
   const yearMax = new Date().getFullYear() + lim.yearFutureYears;
 
   const result = outcome && outcome.ok ? outcome.result : null;
+  const districtText = (i: CalcInput) =>
+    i.district === 'other' && i.districtOther
+      ? i.districtOther
+      : i.district ? t(`valueCalculator.step2.districts.${i.district}`) : '';
   const summary =
     input && result
-      ? [
-          t(`valueCalculator.step1.types.${input.type}`),
-          input.district === 'other' && input.districtOther
-            ? input.districtOther
-            : t(`valueCalculator.step2.districts.${input.district}`),
-          `${nf.format(input.area)} m²`,
-        ].join(', ')
+      ? input.type === 'garage'
+        ? [
+            `${input.garageCount}× ${t(`valueCalculator.garageStep.types.${input.garageType}`)}`,
+            districtText(input),
+          ].join(', ')
+        : input.type === 'land'
+          ? [t('valueCalculator.step1.types.land'), districtText(input), `${nf.format(input.plot ?? 0)} m²`].join(', ')
+          : [
+              t(`valueCalculator.step1.types.${input.type}`),
+              districtText(input),
+              `${nf.format(input.area ?? 0)} m²`,
+            ].join(', ')
       : '';
 
   return (
@@ -362,16 +506,21 @@ const ValueCalculator = () => {
       <div className={styles.wizard} ref={rootRef} onChangeCapture={markStarted}>
         <div className={styles.progress}>
           <p className={styles.progressText} aria-live="polite">
-            {t('valueCalculator.stepOf', { current: step, total: TOTAL_STEPS })}
+            {t('valueCalculator.stepOf', { current: step, total })}
             {' · '}
-            {stepNames[step - 1]}
+            {stepNames[stepKey]}
           </p>
           <div
-            className={styles.bar} role="progressbar" aria-label={t('valueCalculator.progress')}
-            aria-valuemin={1} aria-valuemax={TOTAL_STEPS} aria-valuenow={step}
-            aria-valuetext={t('valueCalculator.stepOf', { current: step, total: TOTAL_STEPS })}
+            className={styles.segments} role="progressbar" aria-label={t('valueCalculator.progress')}
+            aria-valuemin={1} aria-valuemax={total} aria-valuenow={step}
+            aria-valuetext={t('valueCalculator.stepOf', { current: step, total })}
           >
-            <span style={{ width: `${(step / TOTAL_STEPS) * 100}%` }} />
+            {flow.map((k, i) => (
+              <span
+                key={k}
+                className={`${styles.seg} ${i + 1 < step ? styles.segDone : ''} ${i + 1 === step ? styles.segCurrent : ''}`}
+              />
+            ))}
           </div>
         </div>
 
@@ -379,18 +528,19 @@ const ValueCalculator = () => {
           <p className={styles.errorsHint} role="alert">{t('valueCalculator.errorsHint')}</p>
         )}
 
-        {step === 1 && (
+        <div key={stepKey} className={animate ? styles.stepIn : undefined}>
+        {stepKey === 'type' && (
           <form onSubmit={goNext} noValidate>
             {heading(t('valueCalculator.step1.heading'))}
             {radioGroup(
               'type', t('valueCalculator.step1.heading'), PROPERTY_TYPES, draft.type,
-              labelsOf('valueCalculator.step1.types'), v => set('type', v), !!errors.type,
+              labelsOf('valueCalculator.step1.types'), v => set('type', v), !!errors.type, true,
             )}
             {nav()}
           </form>
         )}
 
-        {step === 2 && (
+        {stepKey === 'district' && (
           <form onSubmit={goNext} noValidate>
             {heading(t('valueCalculator.step2.heading'))}
             {radioGroup(
@@ -416,14 +566,14 @@ const ValueCalculator = () => {
           </form>
         )}
 
-        {step === 3 && (
+        {stepKey === 'details' && (
           <form onSubmit={goNext} noValidate>
             {heading(t('valueCalculator.step3.heading'))}
             <div className={styles.grid2}>
               {textField('f-area', t('valueCalculator.step3.area'), 'area', 'area',
                 'valueCalculator.step3.errArea', 'decimal', areaLim)}
               {textField('f-rooms', t('valueCalculator.step3.rooms'), 'rooms', 'rooms',
-                'valueCalculator.step3.errRooms', 'numeric', lim.rooms)}
+                'valueCalculator.step3.errRooms', 'numeric', roomsLim)}
               {textField('f-year', t('valueCalculator.step3.year'), 'year', 'year',
                 'valueCalculator.step3.errYear', 'numeric', { min: lim.yearMin, max: yearMax })}
               {house &&
@@ -437,7 +587,7 @@ const ValueCalculator = () => {
           </form>
         )}
 
-        {step === 4 && (
+        {stepKey === 'equipment' && (
           <form onSubmit={goNext} noValidate>
             {heading(t('valueCalculator.step4.heading'))}
             {radioGroup(
@@ -454,12 +604,77 @@ const ValueCalculator = () => {
                 v => set('heating', v), !!errors.heating)}
             </div>
             <p className={styles.hint}>{t('valueCalculator.step4.optionalHint')}</p>
-            {OPTION_GROUPS.map(g => groupBlock(g.id, g.options))}
+            {OPTION_GROUPS.map((g, i) => groupBlock(g.id, g.options, i))}
             {nav(true)}
           </form>
         )}
 
-        {step === TOTAL_STEPS && result && input && (
+        {stepKey === 'land' && (
+          <form onSubmit={goNext} noValidate>
+            {heading(t('valueCalculator.landStep.heading'))}
+            {textField('f-plot', t('valueCalculator.step3.plot'), 'plot', 'plot',
+              'valueCalculator.step3.errPlot', 'numeric', lim.landPlot, true)}
+            {radioGroup(
+              'servicing', t('valueCalculator.landStep.servicingLabel'), SERVICINGS, draft.servicing,
+              labelsOf('valueCalculator.landStep.servicings'), v => set('servicing', v),
+              !!errors.servicing, false, true,
+            )}
+            <p className={styles.hint}>{t('valueCalculator.landStep.note')}</p>
+            {nav()}
+          </form>
+        )}
+
+        {stepKey === 'garage' && (
+          <form onSubmit={goNext} noValidate>
+            {heading(t('valueCalculator.garageStep.heading'))}
+            {radioGroup(
+              'garageType', t('valueCalculator.garageStep.typeLabel'), GARAGE_TYPES, draft.garageType,
+              labelsOf('valueCalculator.garageStep.types'), v => set('garageType', v),
+              !!errors.garageType, true, true,
+            )}
+            {segmented('garageCount', t('valueCalculator.garageStep.countLabel'), GARAGE_COUNTS,
+              draft.garageCount, n => set('garageCount', n), true)}
+            {nav()}
+          </form>
+        )}
+
+        {stepKey === 'commercial' && input && result && (
+          <div>
+            {heading(t('valueCalculator.commercial.heading'))}
+            <p className={styles.lede}>{t('valueCalculator.commercial.text')}</p>
+            <div className={styles.field}>
+              <label htmlFor="f-ctype">{t('valueCalculator.commercial.typeLabel')}</label>
+              <select
+                id="f-ctype" value={draft.commercialType}
+                onChange={e => set('commercialType', e.target.value as CommercialType)}
+              >
+                <option value="" disabled>{t('valueCalculator.step4.selectPlaceholder')}</option>
+                {COMMERCIAL_TYPES.map(c => (
+                  <option key={c} value={c}>{t(`valueCalculator.commercial.types.${c}`)}</option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="f-ctext">{t('valueCalculator.commercial.descLabel')}</label>
+              <textarea
+                id="f-ctext" rows={4} maxLength={COMMERCIAL_TEXT_MAX} value={draft.commercialText}
+                onChange={e => set('commercialText', e.target.value)}
+                aria-describedby="f-ctext-hint"
+              />
+              <span className={styles.hint} id="f-ctext-hint">
+                {t('valueCalculator.commercial.descHint', { max: COMMERCIAL_TEXT_MAX })}
+              </span>
+            </div>
+            <LeadForm input={input} result={result} />
+            <div className={styles.nav}>
+              <button type="button" className={styles.secondary} onClick={goBack}>
+                {t('valueCalculator.back')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {stepKey === 'result' && result && input && (
           <div>
             {heading(t('valueCalculator.result.title'))}
             {result.notApplicable ? (
@@ -469,19 +684,32 @@ const ValueCalculator = () => {
                 <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
               </div>
             ) : (
-            <div className={styles.result}>
-              <p className={styles.resultLabel}>{t('valueCalculator.result.range')}</p>
-              <p className={styles.resultRange}>
-                {fmt.format(result.min)} – {fmt.format(result.max)}
-              </p>
-              <p className={styles.resultSqm}>
-                {t('valueCalculator.result.perSqm')}:{' '}
-                <strong>
-                  {fmt.format(result.pricePerSqmMin)} – {fmt.format(result.pricePerSqmMax)}
-                </strong>
-              </p>
-              <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
-            </div>
+              <div className={styles.result}>
+                <p className={styles.resultLabel}>{t('valueCalculator.result.estimate')}</p>
+                <p className={styles.resultMid}>
+                  <span className={styles.approx}>{t('valueCalculator.result.approx')}</span>{' '}
+                  <CountUp value={result.mid} format={v => fmt.format(v)} />
+                </p>
+                <div className={styles.rangeBlock}>
+                  <p className={styles.rangeLabel}>{t('valueCalculator.result.range')}</p>
+                  <p className={styles.resultRange}>
+                    <span className={styles.approx}>{t('valueCalculator.result.approx')}</span>{' '}
+                    <strong>{fmt.format(result.min)}</strong>
+                    <span className={styles.dash} aria-hidden="true"> – </span>
+                    <span className={styles.srOnly}> {t('valueCalculator.result.to')} </span>
+                    <strong>{fmt.format(result.max)}</strong>
+                  </p>
+                </div>
+                {result.showPerSqm && (
+                  <p className={styles.resultSqm}>
+                    {t('valueCalculator.result.perSqm')}:{' '}
+                    <strong>
+                      {fmt.format(result.pricePerSqmMin)} – {fmt.format(result.pricePerSqmMax)}
+                    </strong>
+                  </p>
+                )}
+                <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
+              </div>
             )}
 
             <aside className={styles.notice} aria-labelledby="calc-notice-title">
@@ -491,7 +719,7 @@ const ValueCalculator = () => {
                 {t('valueCalculator.hinweis.p2', { stand: standText(lang) })}
               </p>
               <p>
-                {t('valueCalculator.hinweis.p3', { percent: Math.round(RANGE_PERCENT * 100) })}
+                {t('valueCalculator.hinweis.p3', { low: pct(RANGE_LOW_PCT), high: pct(RANGE_HIGH_PCT) })}
               </p>
               <p>{t('valueCalculator.hinweis.p4')}</p>
               <p>
@@ -516,6 +744,7 @@ const ValueCalculator = () => {
             </div>
           </div>
         )}
+        </div>
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 // Запуск: npm run test:calc   (встроенный node:test, без зависимостей)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, validateInput, yearFactor, type CalcInput } from './calculate.ts';
+import { calculate, parkingFactor, validateInput, yearFactor, type CalcInput } from './calculate.ts';
 import * as cfg from './config.ts';
 
 const NOW = 2026;
@@ -9,6 +9,8 @@ import { de } from './deLabels.ts';
 const LX = {
   options: de.options, kitchens: de.kitchens, cellars: de.cellars,
   erbbaurecht: de.erbbau, occupancies: de.occupancies,
+  servicings: de.servicings, garageTypes: de.garageTypes, parkingKinds: de.parkingKinds,
+  commercialTypes: de.commercialTypes,
 };
 const apt: CalcInput = {
   type: 'apartment', district: 'mitte', area: 80, rooms: 3, yearBuilt: 1995,
@@ -30,10 +32,11 @@ test('нейтральные поправки дают базу × площад�
   assert.equal(r.pricePerSqm, 4000);
 });
 
-test('диапазон ±12 % и округление до 1 000 €', () => {
+test('диапазон из конфигурации (−6 % / +6 %) и округление до 1 000 €', () => {
   const r = ok(apt); // 320 000
-  assert.equal(r.min, 282000); // 281 600 → 282 000
-  assert.equal(r.max, 358000); // 358 400 → 358 000
+  assert.equal(r.min, 301000); // 300 800 → 301 000
+  assert.equal(r.max, 339000); // 339 200 → 339 000
+  assert.equal(r.mid, 320000);
   assert.equal(r.min % 1000, 0);
   assert.equal(r.max % 1000, 0);
 });
@@ -128,7 +131,7 @@ test('каждый район и вариант настроен в конфиг
   for (const c of cfg.ENERGY_CLASSES) assert.ok(cfg.ENERGY_FACTOR[c] > 0, c);
   for (const h of cfg.HEATINGS) assert.ok(cfg.HEATING_FACTOR[h] > 0, h);
   for (const c of cfg.CONDITIONS) assert.ok(cfg.CONDITION_FACTOR[c] > 0, c);
-  for (const t of cfg.PROPERTY_TYPES) assert.ok(cfg.BASE_PRICE_PER_SQM[t] > 0, t);
+  for (const t of cfg.PROPERTY_TYPES.filter(cfg.isResidential)) assert.ok(cfg.BASE_PRICE_PER_SQM[t] > 0, t);
 });
 
 import { buildLeadMessage, sanitizeDistrictOther } from './leadMessage.ts';
@@ -142,12 +145,13 @@ test('текст заявки содержит параметры и диапа�
   const m = buildLeadMessage({ ...apt, options: ['balcony'] }, r, L, 'de', '2026-12-02');
   assert.match(m, /Objektart: Wohnung/);
   assert.match(m, /Wohnfläche: 80 m²/);
-  assert.match(m, /Berechnete Spanne: .*282\.000 € – .*358\.000 €/);
+  assert.match(m, /Berechnete Spanne: .*301\.000 € – .*339\.000 €/);
   assert.match(m, /Optionen: Balkon/);
   assert.doesNotMatch(m, /[<>\n]/);
 });
 
 const ALL_OPTIONS = Object.keys(cfg.OPTION_FACTOR) as cfg.Option[];
+const ALL_PARKING = { parkingSpace: 4, garage: 4, undergroundGarage: 4, carport: 4 };
 const PLUS = ALL_OPTIONS.filter(o => cfg.OPTION_FACTOR[o] > 1);
 const labels = (extra: Record<string, Record<string, string>> = {}) => ({
   types: { apartment: 'Wohnung', house: 'Einfamilienhaus' },
@@ -157,7 +161,7 @@ const labels = (extra: Record<string, Record<string, string>> = {}) => ({
 });
 
 test('суммарная поправка за опции ограничена потолком сверху', () => {
-  const all = ok({ ...house, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full' });
+  const all = ok({ ...house, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full', parking: ALL_PARKING });
   assert.ok(all.optionsFactorRaw > cfg.OPTIONS_TOTAL_LIMITS.max, 'сырое значение выше потолка');
   assert.equal(all.optionsFactor, cfg.OPTIONS_TOTAL_LIMITS.max);
   // при потолке цена = база × потолок (остальные поправки нейтральны)
@@ -185,7 +189,7 @@ test('суммарная поправка за опции ограничена �
 test('набор опций не выводит итог за общий предохранитель 0.55–1.45', () => {
   const r = ok({
     ...house, yearBuilt: 2020, condition: 'new', energy: 'aPlus', heating: 'heatPump',
-    plot: 900, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full',
+    plot: 900, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full', parking: ALL_PARKING,
   });
   assert.ok(r.pricePerSqm <= Math.round(4100 * cfg.TOTAL_FACTOR_LIMITS.max / 10) * 10);
 });
@@ -241,6 +245,7 @@ test('длина message при максимальном наборе опций
     const input: CalcInput = {
       ...base, district: 'other', districtOther: 'я'.repeat(200), options: ALL_OPTIONS,
       kitchen: 'fitted', bathrooms: 4, cellar: 'partial', erbbaurecht: 'unknown', occupancy: 'selfUsed',
+      parking: ALL_PARKING,
     };
     const r = ok(input);
     const m = buildLeadMessage(input, r, labels({
@@ -260,4 +265,105 @@ test('каждая опция настроена, коэффициенты — �
   const inGroups = cfg.OPTION_GROUPS.flatMap(g => g.options).sort();
   assert.deepEqual(inGroups, [...ALL_OPTIONS].sort());
   for (const b of cfg.BATHROOMS) assert.ok(cfg.BATHROOM_FACTOR[b] >= 1);
+});
+
+const land: CalcInput = { type: 'land', district: 'roxel', plot: 600, servicing: 'full', options: [] };
+const garage: CalcInput = { type: 'garage', district: 'mitte', garageType: 'single', garageCount: 2, options: [] };
+const commercial: CalcInput = { type: 'commercial', commercialType: 'office', commercialText: 'Büro 120 m²', options: [] };
+const mfh: CalcInput = { ...house, type: 'multiFamily', area: 400, rooms: 20, plot: 800 };
+
+test('Mehrfamilienhaus: база 3 200 €/м², параметры как у дома (участок обязателен)', () => {
+  assert.equal(cfg.BASE_PRICE_PER_SQM.multiFamily, 3200);
+  assert.equal(ok(mfh).value, 3200 * 400 * 1.03); // участок 800 м² → 1.03
+  assert.ok(validateInput({ ...mfh, plot: undefined }, NOW).plot);
+  assert.ok(validateInput({ ...mfh, area: 3000 }, NOW).area);
+  assert.equal(validateInput({ ...mfh, area: 2000 }, NOW).area, undefined);
+});
+
+test('Grundstück: площадь × Bodenrichtwert района × Erschließung', () => {
+  const full = ok(land);
+  assert.equal(full.value, 600 * cfg.LAND_PRICE_PER_SQM.roxel);
+  assert.ok(ok({ ...land, servicing: 'partial' }).value < full.value);
+  assert.ok(ok({ ...land, servicing: 'none' }).value < ok({ ...land, servicing: 'partial' }).value);
+  assert.ok(full.showPerSqm);
+  assert.ok(validateInput({ ...land, plot: 10 }, NOW).plot);
+  assert.ok(validateInput({ ...land, servicing: undefined }, NOW).servicing);
+  for (const d of cfg.DISTRICTS) assert.ok(cfg.LAND_PRICE_PER_SQM[d] > 0, d);
+});
+
+test('Garage / Stellplatz: количество × цена за единицу по типу', () => {
+  assert.equal(ok(garage).value, 2 * cfg.GARAGE_PRICE_PER_UNIT.single);
+  assert.equal(ok({ ...garage, garageCount: 4 }).value, 4 * cfg.GARAGE_PRICE_PER_UNIT.single);
+  assert.equal(ok({ ...garage, garageType: 'carport', garageCount: 1 }).value, cfg.GARAGE_PRICE_PER_UNIT.carport);
+  assert.equal(ok(garage).showPerSqm, false);
+  for (const c of [0, 5, 1.5, NaN]) assert.ok(validateInput({ ...garage, garageCount: c }, NOW).garageCount, String(c));
+  assert.ok(validateInput({ ...garage, garageType: undefined }, NOW).garageType);
+  for (const t of cfg.GARAGE_TYPES) assert.ok(cfg.GARAGE_PRICE_PER_UNIT[t] > 0, t);
+});
+
+test('Gewerbe / Sonstiges: расчёта нет, индивидуальная оценка', () => {
+  const r = ok(commercial);
+  assert.equal(r.notApplicable, true);
+  assert.equal(r.notApplicableReason, 'commercial');
+  assert.equal(r.value, 0);
+  assert.deepEqual(validateInput(commercial, NOW), {});
+  const m = buildLeadMessage(commercial, r, labels({ types: { commercial: 'Gewerbe / Sonstiges' } }), 'de', 'x');
+  assert.match(m, /Art: Büro/);
+  assert.match(m, /Beschreibung: Büro 120 m²/);
+  assert.match(m, /Rechner nicht anwendbar \(Gewerbe/);
+  assert.doesNotMatch(m, /Berechnete/);
+});
+
+test('парковка: 0 = нет, убывающая отдача, потолок на группу', () => {
+  assert.equal(parkingFactor(undefined), 1);
+  assert.equal(parkingFactor({ garage: 0 }), 1);
+  const one = parkingFactor({ garage: 1 }) - 1;
+  const two = parkingFactor({ garage: 2 }) - 1;
+  const three = parkingFactor({ garage: 3 }) - 1;
+  assert.ok(two > one && three > two, 'больше единиц — больше надбавка');
+  assert.ok(two - one < one, 'вторая единица даёт меньше первой');
+  assert.ok(three - two < two - one, 'третья — ещё меньше');
+  assert.equal(parkingFactor(ALL_PARKING), cfg.PARKING_TOTAL_LIMITS.max); // потолок группы
+  assert.equal(parkingFactor({ garage: 99 }), parkingFactor({ garage: 4 })); // количество ограничено 4
+  assert.equal(ok({ ...apt, parking: { garage: 2 } }).optionsFactorRaw, parkingFactor({ garage: 2 }));
+});
+
+test('парковка и количество гаражей попадают в заявку числом; Garage-объект — тип и количество', () => {
+  const m = buildLeadMessage({ ...apt, parking: { garage: 2, carport: 1, parkingSpace: 0 } }, ok(apt), labels(), 'de', 'x');
+  assert.match(m, /Parken: Garage 2, Carport 1/);
+  assert.doesNotMatch(m, /Stellplatz 0/);
+  const g = buildLeadMessage(garage, ok(garage), labels({ types: { garage: 'Garage / Stellplatz' } }), 'de', 'x');
+  assert.match(g, /Typ: Einzelgarage/);
+  assert.match(g, /Anzahl: 2/);
+  assert.doesNotMatch(g, /Preis pro m²/);
+});
+
+test('диапазон процентный, несимметричный-совместимый, ширина не фиксированной суммой', () => {
+  for (const i of [apt, house, land, garage]) {
+    const r = ok(i);
+    // границы в пределах округления (±500 €) от значения × (1 ∓ pct)
+    assert.ok(Math.abs(r.min - r.value * (1 - cfg.RANGE_LOW_PCT)) <= 500);
+    assert.ok(Math.abs(r.max - r.value * (1 + cfg.RANGE_HIGH_PCT)) <= 500);
+    assert.ok(r.min < r.mid && r.mid < r.max);
+  }
+  // ширина растёт с ценой (процент, а не фиксированная сумма)
+  const small = ok(apt), big = ok({ ...apt, area: 160 });
+  assert.ok(big.max - big.min > 1.9 * (small.max - small.min));
+  // типичная квартира: ширина вдвое уже прежних ±12 % (≈ 77 000 €)
+  assert.ok(small.max - small.min < 0.13 * small.value);
+});
+
+test('lead message: все типы объектов не длиннее 5000 символов', () => {
+  const big = 'ä'.repeat(3000);
+  const lab = labels({
+    types: { apartment: 'Wohnung', house: 'Einfamilienhaus', multiFamily: 'Mehrfamilienhaus', land: 'Grundstück (Baugrundstück)', garage: 'Garage / Stellplatz', commercial: 'Gewerbe / Sonstiges' },
+  });
+  for (const i of [{ ...mfh, district: 'other' as const, districtOther: big, options: ALL_OPTIONS, parking: ALL_PARKING }, { ...land, district: 'other' as const, districtOther: big }, garage, { ...commercial, commercialText: big }]) {
+    const r = ok(i);
+    const m = buildLeadMessage(i, r, lab, 'de', '2026-12-02');
+    assert.ok(m.length <= 5000, `${i.type}: ${m.length}`);
+    assert.doesNotMatch(m, /[<>\n\r]/);
+  }
+  const m = buildLeadMessage({ ...commercial, commercialText: big }, ok(commercial), lab, 'de', 'x');
+  assert.ok(m.length < 1300, String(m.length)); // описание обрезано до 1000
 });
