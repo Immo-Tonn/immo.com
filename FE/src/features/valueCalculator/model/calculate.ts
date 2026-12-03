@@ -1,7 +1,8 @@
 /**
  * Чистая функция расчёта (без UI, без побочных эффектов, ничего не сохраняет и не логирует).
- * Формула: цена за м² (тип × район) × площадь × год × состояние × энергокласс × отопление
- *          × опции (суммарно ограничены потолком) × этаж/лифт или участок → диапазон (RANGE_LOW_PCT / RANGE_HIGH_PCT).
+ * Формула: цена за м² (район × тип) × площадь × год (отдельно квартира/дом) × состояние × энергокласс
+ *          × отопление × опции (суммарно ограничены потолком) × этаж/лифт или участок
+ *          + парковка (фиксированная цена за единицу × количество) → диапазон (RANGE_LOW_PCT / RANGE_HIGH_PCT).
  */
 import * as cfg from './config.ts';
 import type {
@@ -60,7 +61,12 @@ export interface CalcResult {
   optionsFactorRaw: number;
   /** Калькулятор не применим (Erbbaurecht = да или Gewerbe / Sonstiges): нужна индивидуальная оценка. */
   notApplicable: boolean;
-  notApplicableReason: 'erbbaurecht' | 'commercial' | null;
+  notApplicableReason: 'erbbaurecht' | 'commercial' | 'consultation' | null;
+  /**
+   * Выбран вид без цены (Doppelgarage / Carport): в цену он не входит, показывается пометка «Beratung».
+   * У типа «Garage» с таким видом notApplicable = true и reason = 'consultation'.
+   */
+  consultation: boolean;
 }
 
 export type CalcOutcome =
@@ -105,8 +111,10 @@ export const validateInput = (
   return e;
 };
 
-export const yearFactor = (year: number) =>
-  (cfg.YEAR_FACTORS.find(r => year <= r.upToYear) ?? cfg.YEAR_FACTORS[cfg.YEAR_FACTORS.length - 1]!).factor;
+export const yearFactor = (year: number, kind: 'apartment' | 'house' = 'apartment') => {
+  const rows = cfg.YEAR_FACTORS[kind];
+  return (rows.find(r => year <= r.upToYear) ?? rows[rows.length - 1]!).factor;
+};
 
 const plotFactor = (plot: number) =>
   (cfg.PLOT_FACTORS.find(r => plot <= r.upToSqm) ?? cfg.PLOT_FACTORS[cfg.PLOT_FACTORS.length - 1]!).factor;
@@ -119,28 +127,40 @@ const floorFactor = (floor: number, lift: boolean) => {
 };
 
 /**
- * Парковка в составе жилого объекта: надбавка за вид = bonus × (1 + d + d² …) для n единиц
- * (каждая следующая даёт долю d = PARKING_DECAY), сумма по видам ограничена потолком группы.
+ * Парковка в составе жилого объекта: фиксированная сумма в € = цена за единицу × количество (по видам).
+ * Виды без цены (Carport) в сумму не входят, но выставляют флаг consultation («Beratung»).
  */
-export const parkingFactor = (parking: ParkingCounts | undefined) => {
-  let bonus = 0;
+export const parkingExtra = (parking: ParkingCounts | undefined) => {
+  let eur = 0;
+  let consultation = false;
   for (const k of cfg.PARKING_KINDS as ParkingKind[]) {
     const n = Math.min(cfg.PARKING_MAX_COUNT, Math.max(0, Math.floor(parking?.[k] ?? 0)));
-    for (let u = 0; u < n; u++) bonus += cfg.PARKING_FIRST_UNIT_BONUS[k] * cfg.PARKING_DECAY ** u;
+    if (n === 0) continue;
+    const unit = cfg.PARKING_PRICE_PER_UNIT[k];
+    if (unit === null) consultation = true;
+    else eur += unit * n;
   }
-  return Math.min(cfg.PARKING_TOTAL_LIMITS.max, 1 + bonus);
+  return { eur, consultation };
 };
 
 /** Поправка за опции: произведение применимых множителей, ограниченное отдельным потолком. */
 export const optionsAdjustment = (input: CalcInput) => {
-  let raw = parkingFactor(input.parking);
-  for (const o of new Set(input.options)) {
+  let raw = 1;
+  const kind = cfg.isHouse(input.type) ? 'house' : 'apartment';
+  const chosen = new Set(input.options);
+  // Квартира: балкон и терраса — один общий множитель, один раз при любом из двух.
+  const sharedOutdoor = kind === 'apartment';
+  if (sharedOutdoor && (chosen.has('balcony') || chosen.has('terrace'))) {
+    raw *= cfg.APARTMENT_TERRACE_BALCONY_FACTOR;
+  }
+  for (const o of chosen) {
+    if (sharedOutdoor && (o === 'balcony' || o === 'terrace')) continue;
     if (cfg.optionApplies(o, input.type)) raw *= cfg.OPTION_FACTOR[o];
   }
   if (input.kitchen) raw *= cfg.KITCHEN_FACTOR[input.kitchen];
   if (input.bathrooms) raw *= cfg.BATHROOM_FACTOR[input.bathrooms];
-  if (input.cellar) raw *= cfg.CELLAR_FACTOR[input.cellar];
-  if (input.occupancy) raw *= cfg.OCCUPANCY_FACTOR[input.occupancy];
+  if (input.cellar) raw *= cfg.CELLAR_FACTOR[kind][input.cellar];
+  if (input.occupancy) raw *= cfg.OCCUPANCY_FACTOR[kind][input.occupancy];
   const { min, max } = cfg.OPTIONS_TOTAL_LIMITS;
   return { raw, clamped: Math.min(max, Math.max(min, raw)) };
 };
@@ -150,9 +170,14 @@ const finish = (
   value: number, perSqm: number, areaForSqm: number | null,
   extra: Pick<CalcResult, 'optionsFactor' | 'optionsFactorRaw'>,
   erbbau: boolean,
+  /** Фиксированная надбавка (парковка), € — входит в итог, но не в цену за м². */
+  extraEur = 0,
 ): CalcResult => {
   const min = roundTo(value * (1 - cfg.RANGE_LOW_PCT), cfg.ROUND_TO_EUR);
   const max = roundTo(value * (1 + cfg.RANGE_HIGH_PCT), cfg.ROUND_TO_EUR);
+  const sqmValue = value - extraEur;
+  const sqmMin = roundTo(sqmValue * (1 - cfg.RANGE_LOW_PCT), cfg.ROUND_TO_EUR);
+  const sqmMax = roundTo(sqmValue * (1 + cfg.RANGE_HIGH_PCT), cfg.ROUND_TO_EUR);
   const sq = areaForSqm ?? 1;
   return {
     value,
@@ -163,9 +188,10 @@ const finish = (
     ...extra,
     notApplicable: erbbau,
     notApplicableReason: erbbau ? 'erbbaurecht' : null,
+    consultation: false,
     pricePerSqm: roundTo(perSqm, cfg.ROUND_SQM_TO_EUR),
-    pricePerSqmMin: roundTo(min / sq, cfg.ROUND_SQM_TO_EUR),
-    pricePerSqmMax: roundTo(max / sq, cfg.ROUND_SQM_TO_EUR),
+    pricePerSqmMin: roundTo(sqmMin / sq, cfg.ROUND_SQM_TO_EUR),
+    pricePerSqmMax: roundTo(sqmMax / sq, cfg.ROUND_SQM_TO_EUR),
   };
 };
 
@@ -191,7 +217,17 @@ export const calculate = (input: CalcInput, now = new Date().getFullYear()): Cal
   }
 
   if (input.type === 'garage') {
-    const unit = cfg.GARAGE_PRICE_PER_UNIT[input.garageType!] * cfg.DISTRICT_FACTOR[input.district ?? 'other'];
+    const unit = cfg.GARAGE_PRICE_PER_UNIT[input.garageType!];
+    if (unit === null) {
+      // Doppelgarage / Carport: цены нет, показываем только «Beratung»
+      return {
+        ok: true,
+        result: {
+          ...finish(0, 0, null, neutral, false),
+          notApplicable: true, notApplicableReason: 'consultation', consultation: true,
+        },
+      };
+    }
     return { ok: true, result: finish(unit * input.garageCount!, unit, null, neutral, false) };
   }
 
@@ -200,7 +236,7 @@ export const calculate = (input: CalcInput, now = new Date().getFullYear()): Cal
   const opts = optionsAdjustment(input);
 
   let adjust =
-    yearFactor(input.yearBuilt!) *
+    yearFactor(input.yearBuilt!, house ? 'house' : 'apartment') *
     cfg.CONDITION_FACTOR[input.condition!] *
     cfg.ENERGY_FACTOR[input.energy!] *
     cfg.HEATING_FACTOR[input.heating!] *
@@ -208,12 +244,17 @@ export const calculate = (input: CalcInput, now = new Date().getFullYear()): Cal
   adjust *= house ? plotFactor(input.plot!) : floorFactor(input.floor!, !!input.lift);
   adjust = Math.min(cfg.TOTAL_FACTOR_LIMITS.max, Math.max(cfg.TOTAL_FACTOR_LIMITS.min, adjust));
 
-  const perSqm = cfg.BASE_PRICE_PER_SQM[type] * cfg.DISTRICT_FACTOR[input.district!] * adjust;
+  const perSqm = cfg.BASE_PRICE_PER_SQM[input.district!][type] * adjust;
+  const parking = parkingExtra(input.parking);
   return {
     ok: true,
-    result: finish(
-      perSqm * input.area!, perSqm, input.area!,
-      { optionsFactor: opts.clamped, optionsFactorRaw: opts.raw }, input.erbbaurecht === 'yes',
-    ),
+    result: {
+      ...finish(
+        perSqm * input.area! + parking.eur, perSqm, input.area!,
+        { optionsFactor: opts.clamped, optionsFactorRaw: opts.raw }, input.erbbaurecht === 'yes',
+        parking.eur,
+      ),
+      consultation: parking.consultation,
+    },
   };
 };

@@ -679,8 +679,16 @@ const ValueCalculator = () => {
             {heading(t('valueCalculator.result.title'))}
             {result.notApplicable ? (
               <div className={styles.warn} role="alert">
-                <p className={styles.warnTitle}>{t('valueCalculator.result.erbbauTitle')}</p>
-                <p>{t('valueCalculator.result.erbbauText')}</p>
+                <p className={styles.warnTitle}>
+                  {t(result.notApplicableReason === 'consultation'
+                    ? 'valueCalculator.result.consultationTitle'
+                    : 'valueCalculator.result.erbbauTitle')}
+                </p>
+                <p>
+                  {t(result.notApplicableReason === 'consultation'
+                    ? 'valueCalculator.result.consultationText'
+                    : 'valueCalculator.result.erbbauText')}
+                </p>
                 <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
               </div>
             ) : (
@@ -707,6 +715,9 @@ const ValueCalculator = () => {
                       {fmt.format(result.pricePerSqmMin)} – {fmt.format(result.pricePerSqmMax)}
                     </strong>
                   </p>
+                )}
+                {result.consultation && (
+                  <p className={styles.resultSqm}>{t('valueCalculator.result.consultationNote')}</p>
                 )}
                 <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
               </div>

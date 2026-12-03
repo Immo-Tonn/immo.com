@@ -1,11 +1,9 @@
 /**
  * Конфигурация калькулятора «Preisorientierung» (все числа расчёта — только здесь).
  *
- * ВАЖНО: подтверждены ТОЛЬКО три городских средних (BASE_PRICE_PER_SQM: apartment,
- * house, doubleHouse) из Grundstücksmarktbericht 2026 (Berichtsjahr 2025).
- * ВСЕ остальные значения — ЗАГЛУШКИ (плавные шаги, не рыночные данные).
- * Их нужно заменить реальными коэффициентами до любого показа клиентам.
- * Помечено: «TODO: проверить с Андреасом Тонном по реальным сделкам».
+ * Источник значений: «Immo Tonn — Rechner: Preise und Faktoren» (разделы 1–3), колонка «Neu (Andreas)»
+ * и Grundstücksmarktbericht 2026 (Berichtsjahr 2025). Где «Neu» было пусто, оставлено прежнее значение
+ * (заглушка) с пометкой «TODO: проверить с Андреасом Тонном по реальным сделкам».
  */
 
 /** Жилые типы с полным расчётом по м² жилой площади. */
@@ -123,7 +121,7 @@ export const STAND = {
   report: 'Grundstücksmarktbericht 2026',
   reportYear: 2025,
   /** Дата последней правки коэффициентов (ISO). */
-  configDate: '2026-12-02',
+  configDate: '2026-12-03',
 } as const;
 
 /**
@@ -141,44 +139,64 @@ export const ROUND_TO_EUR = 1000;
 /** Округление цены за м², €. */
 export const ROUND_SQM_TO_EUR = 10;
 
+/** Городское среднее, €/м² (Stadt Münster Ø, GMB 2026); для MFH — запасное значение по районам. */
+export const CITY_PRICE_PER_SQM: Record<ResidentialType, number> = {
+  apartment: 4000,
+  house: 4100,
+  doubleHouse: 4260,
+  rowHouse: 3630, // ≈ 3.630, взвешенное среднее по 37 случаям (GMB Tab. 19)
+  multiFamily: 3200, // GMB: 3.197 €/м² (Tab. 33), округлено
+};
+
+type Row = [apartment: number, house: number, doubleHouse: number, rowHouse: number];
+const price = ([apartment, house, doubleHouse, rowHouse]: Row): Record<ResidentialType, number> => ({
+  apartment,
+  house,
+  doubleHouse,
+  rowHouse,
+  // по районам значения для MFH нет — берём городское (3 200)
+  multiFamily: CITY_PRICE_PER_SQM.multiFamily,
+});
+
 /**
- * Базовая цена за м², €. Первые три значения — городские средние
- * (Grundstücksmarktbericht 2026, Berichtsjahr 2025).
+ * Цена за м² по району и типу, € (Immo-Richtwerte 2026). DHH = EFH × 0,92, Reihenhaus = EFH × 0,85
+ * (GMB S. 46), округлено до 50 €. «other» — строка «Anderer Stadtteil (Standardwert)».
  */
-export const BASE_PRICE_PER_SQM: Record<ResidentialType, number> = {
-  apartment: 4000, // источник: Grundstücksmarktbericht 2026 (≈ 4.000 €/м²)
-  house: 4100, // источник: Grundstücksmarktbericht 2026 (свободностоящие, ≈ 4.100 €/м²)
-  doubleHouse: 4260, // источник: Grundstücksmarktbericht 2026 (≈ 4.260 €/м²)
-  multiFamily: 3200, // источник: Grundstücksmarktbericht 2026 (типичный MFH, Baujahr ≈ 1960, ≈ 3.200 €/м² жилой площади)
-  rowHouse: 4100, // TODO: проверить с Андреасом Тонном по реальным сделкам заглушка: отдельного городского среднего нет, взято значение для дома
+export const BASE_PRICE_PER_SQM: Record<District, Record<ResidentialType, number>> = {
+  mitte: price([4000, 5200, 4800, 4400]),
+  hiltrup: price([2800, 4000, 3700, 3400]),
+  roxel: price([2800, 3900, 3600, 3300]),
+  wolbeck: price([2600, 3700, 3400, 3150]),
+  nienberge: price([3000, 3700, 3400, 3150]),
+  gievenbeck: price([3400, 4900, 4500, 4150]),
+  kinderhaus: price([2700, 4100, 3750, 3500]),
+  coerde: price([2300, 3900, 3600, 3300]),
+  angelmodde: price([2600, 4000, 3700, 3400]),
+  mauritz: price([4000, 5100, 4700, 4350]),
+  sentruperHoehe: price([4600, 4900, 4500, 4150]),
+  gremmendorf: price([3200, 4200, 3850, 3550]),
+  other: price([2900, 3700, 3400, 3150]),
 };
 
-/** Коэффициент района (1.00 = городское среднее). */
-export const DISTRICT_FACTOR: Record<District, number> = {
-  mitte: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  hiltrup: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  roxel: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  wolbeck: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  nienberge: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  gievenbeck: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  kinderhaus: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  coerde: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  angelmodde: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  mauritz: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  sentruperHoehe: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  gremmendorf: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  other: 1.0, // по ТЗ: нейтральный коэффициент для «другой район / место» (не заглушка)
+/** Поправка на год постройки: берётся первая строка, где год <= upToYear. Отдельно для квартир и домов. */
+export const YEAR_FACTORS: Record<'apartment' | 'house', { upToYear: number; factor: number }[]> = {
+  apartment: [
+    { upToYear: 1945, factor: 1.09 },
+    { upToYear: 1969, factor: 1.05 },
+    { upToYear: 1989, factor: 0.97 },
+    { upToYear: 2004, factor: 1.16 },
+    { upToYear: 2014, factor: 1.25 },
+    { upToYear: 9999, factor: 1.25 },
+  ],
+  house: [
+    { upToYear: 1945, factor: 1.01 },
+    { upToYear: 1969, factor: 0.99 },
+    { upToYear: 1989, factor: 1.03 },
+    { upToYear: 2004, factor: 1.16 },
+    { upToYear: 2014, factor: 1.23 },
+    { upToYear: 9999, factor: 1.27 },
+  ],
 };
-
-/** Поправка на год постройки: берётся первая строка, где год <= upToYear. */
-export const YEAR_FACTORS: { upToYear: number; factor: number }[] = [
-  { upToYear: 1945, factor: 0.92 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToYear: 1969, factor: 0.9 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToYear: 1989, factor: 0.94 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToYear: 2004, factor: 1.0 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToYear: 2014, factor: 1.05 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToYear: 9999, factor: 1.1 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-];
 
 export const CONDITION_FACTOR: Record<Condition, number> = {
   new: 1.1, // TODO: проверить с Андреасом Тонном по реальным сделкам
@@ -211,7 +229,11 @@ export const HEATING_FACTOR: Record<Heating, number> = {
   unknown: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
 };
 
-/** Множитель за каждую выбранную опцию (заглушки, шаги ±1–4 %). TODO: проверить с Андреасом Тонном по реальным сделкам */
+/**
+ * Множитель за каждую выбранную опцию (заглушки, шаги ±1–4 %). TODO: проверить с Андреасом Тонном по реальным сделкам.
+ * Исключение: у КВАРТИРЫ балкон и терраса заменены общим множителем APARTMENT_TERRACE_BALCONY_FACTOR
+ * (значения balcony/terrace ниже действуют только для домов, TODO: проверить с Андреасом Тонном).
+ */
 export const OPTION_FACTOR: Record<Option, number> = {
   balcony: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
   terrace: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
@@ -239,6 +261,9 @@ export const OPTION_FACTOR: Record<Option, number> = {
   listed: 0.97, // TODO: проверить с Андреасом Тонном по реальным сделкам (Denkmalschutz)
 };
 
+/** Квартира: балкон и терраса — один общий множитель, применяется один раз, если выбрана хотя бы одна опция (GMB S. 63). */
+export const APARTMENT_TERRACE_BALCONY_FACTOR = 1.05;
+
 export const KITCHEN_FACTOR: Record<Kitchen, number> = {
   fitted: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
   none: 0.98, // TODO: проверить с Андреасом Тонном по реальным сделкам
@@ -250,14 +275,23 @@ export const BATHROOM_FACTOR: Record<Bathrooms, number> = {
   3: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
   4: 1.04, // TODO: проверить с Андреасом Тонном по реальным сделкам
 };
-export const CELLAR_FACTOR: Record<Cellar, number> = {
-  full: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  partial: 1.015, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  none: 0.97, // TODO: проверить с Андреасом Тонном по реальным сделкам
+/** Подвал: для дома — значения Андреаса (GMB S. 46), для квартиры — прежние заглушки. */
+export const CELLAR_FACTOR: Record<'apartment' | 'house', Record<Cellar, number>> = {
+  apartment: {
+    full: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+    partial: 1.015, // TODO: проверить с Андреасом Тонном по реальным сделкам
+    none: 0.97, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  },
+  house: {
+    full: 1.0,
+    partial: 0.975, // TODO: проверить с Андреасом Тонном по реальным сделкам (среднее между Vollkeller и kein Keller; GMB различает только «с подвалом / без»)
+    none: 0.95,
+  },
 };
-export const OCCUPANCY_FACTOR: Record<Occupancy, number> = {
-  selfUsed: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  rented: 0.96, // TODO: проверить с Андреасом Тонном по реальным сделкам
+/** Использование: vermietet — у квартиры 0,91, у дома локального фактора нет (1,00). GMB S. 63. */
+export const OCCUPANCY_FACTOR: Record<'apartment' | 'house', Record<Occupancy, number>> = {
+  apartment: { selfUsed: 1.0, rented: 0.91 },
+  house: { selfUsed: 1.0, rented: 1.0 },
 };
 
 /** Потолок суммарной поправки за все опции (множитель). TODO: проверить с Андреасом Тонном по реальным сделкам */
@@ -274,30 +308,32 @@ export const APARTMENT_FLOOR = {
 
 /** Дом: поправка на площадь участка, м². */
 export const PLOT_FACTORS: { upToSqm: number; factor: number }[] = [
-  { upToSqm: 299, factor: 0.97 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToSqm: 599, factor: 1.0 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  { upToSqm: 999999, factor: 1.03 }, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  { upToSqm: 299, factor: 0.9 },
+  { upToSqm: 599, factor: 0.99 },
+  { upToSqm: 999999, factor: 1.11 },
 ];
 
 /** Предохранитель: суммарная поправка не выходит за эти границы. */
 export const TOTAL_FACTOR_LIMITS = { min: 0.55, max: 1.45 }; // TODO: проверить с Андреасом Тонном по реальным сделкам
 
-/** Grundstück (unbebautes Baugrundstück): цена = площадь × Bodenrichtwert района × коэффициент Erschließung. */
-const LAND_PLACEHOLDER_EUR_SQM = 500; // заглушка, НЕ рыночное значение
+/**
+ * Grundstück (unbebautes Baugrundstück): цена = площадь × Bodenrichtwert района × коэффициент Erschließung.
+ * Bodenrichtwerte 2026, €/м² (участок 600 м², без взносов на Erschließung).
+ */
 export const LAND_PRICE_PER_SQM: Record<District, number> = {
-  mitte: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  hiltrup: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  roxel: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  wolbeck: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  nienberge: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  gievenbeck: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  kinderhaus: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  coerde: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  angelmodde: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  mauritz: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  sentruperHoehe: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  gremmendorf: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
-  other: LAND_PLACEHOLDER_EUR_SQM, // TODO: заменить на официальные Bodenrichtwerte Münster (opendata.stadt-muenster.de / BORIS.NRW) или данные Андреаса
+  mitte: 1200,
+  hiltrup: 730,
+  roxel: 740,
+  wolbeck: 590,
+  nienberge: 600,
+  gievenbeck: 730,
+  kinderhaus: 650,
+  coerde: 510,
+  angelmodde: 600,
+  mauritz: 1150,
+  sentruperHoehe: 1750,
+  gremmendorf: 820,
+  other: 540,
 };
 export const SERVICING_FACTOR: Record<Servicing, number> = {
   full: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
@@ -305,27 +341,29 @@ export const SERVICING_FACTOR: Record<Servicing, number> = {
   none: 0.65, // TODO: проверить с Андреасом Тонном по реальным сделкам
 };
 
-/** Garage / Stellplatz как объект: базовая цена за ЕДИНИЦУ, € (заглушки). */
-export const GARAGE_PRICE_PER_UNIT: Record<GarageType, number> = {
-  single: 15000, // TODO: проверить с Андреасом Тонном по реальным сделкам (заглушка)
-  double: 25000, // TODO: проверить с Андреасом Тонном по реальным сделкам (заглушка)
-  underground: 18000, // TODO: проверить с Андреасом Тонном по реальным сделкам (заглушка)
-  space: 6000, // TODO: проверить с Андреасом Тонном по реальным сделкам (заглушка)
-  carport: 5000, // TODO: проверить с Андреасом Тонном по реальным сделкам (заглушка)
+/**
+ * Garage / Stellplatz как объект: цена за ЕДИНИЦУ, € (Immo Tonn, раздел 3). null — цены нет
+ * (Doppelgarage, Carport): цена не показывается, вместо неё пометка «Beratung».
+ * TODO: проверить с Андреасом Тонном по реальным сделкам (Doppelgarage: ориентир Sachwert 11.250 € за место; Carport: 7.500 €).
+ */
+export const GARAGE_PRICE_PER_UNIT: Record<GarageType, number | null> = {
+  single: 22000,
+  double: null,
+  underground: 33600,
+  space: 12400,
+  carport: null,
 };
 
 /**
- * Парковка в составе жилого объекта (шаг 4): надбавка за ПЕРВУЮ единицу вида; каждая следующая
- * даёт долю PARKING_DECAY от предыдущей (убывающая отдача); потолок на всю группу «Parken».
+ * Парковка в составе жилого объекта (шаг 4): фиксированная цена за единицу, €, прибавляется к результату
+ * (цена × количество). null — цены нет (Carport): в расчёт не входит, показывается пометка «Beratung».
  */
-export const PARKING_FIRST_UNIT_BONUS: Record<ParkingKind, number> = {
-  parkingSpace: 0.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  garage: 0.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  undergroundGarage: 0.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  carport: 0.015, // TODO: проверить с Андреасом Тонном по реальным сделкам
+export const PARKING_PRICE_PER_UNIT: Record<ParkingKind, number | null> = {
+  parkingSpace: GARAGE_PRICE_PER_UNIT.space,
+  garage: GARAGE_PRICE_PER_UNIT.single,
+  undergroundGarage: GARAGE_PRICE_PER_UNIT.underground,
+  carport: GARAGE_PRICE_PER_UNIT.carport,
 };
-export const PARKING_DECAY = 0.5; // TODO: проверить с Андреасом Тонном по реальным сделкам
-export const PARKING_TOTAL_LIMITS = { max: 1.08 }; // TODO: проверить с Андреасом Тонном по реальным сделкам
 
 /** Допустимые значения ввода (валидация). */
 export const LIMITS = {

@@ -1,7 +1,7 @@
 // Запуск: npm run test:calc   (встроенный node:test, без зависимостей)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, parkingFactor, validateInput, yearFactor, type CalcInput } from './calculate.ts';
+import { calculate, parkingExtra, validateInput, yearFactor, type CalcInput } from './calculate.ts';
 import * as cfg from './config.ts';
 
 const NOW = 2026;
@@ -20,36 +20,92 @@ const house: CalcInput = {
   type: 'house', district: 'roxel', area: 140, rooms: 5, yearBuilt: 1995,
   plot: 450, condition: 'wellKept', energy: 'c', heating: 'gas', options: [],
 };
+const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≠ ${b}`);
 const ok = (i: CalcInput) => {
   const r = calculate(i, NOW);
   assert.ok(r.ok);
   return r.result;
 };
 
-test('нейтральные поправки дают базу × площадь', () => {
-  const r = ok(apt);
-  assert.equal(r.value, 4000 * 80);
-  assert.equal(r.pricePerSqm, 4000);
+test('нейтральные поправки дают базу района × год × площадь', () => {
+  const r = ok(apt); // Mitte, Whg., Baujahr 1995 → 2004: 1,16
+  near(r.value, 4000 * 1.16 * 80);
+  assert.equal(r.pricePerSqm, 4640);
 });
 
 test('диапазон из конфигурации (−6 % / +6 %) и округление до 1 000 €', () => {
-  const r = ok(apt); // 320 000
-  assert.equal(r.min, 301000); // 300 800 → 301 000
-  assert.equal(r.max, 339000); // 339 200 → 339 000
-  assert.equal(r.mid, 320000);
+  const r = ok(apt); // 371 200 (4 000 × 1,16 × 80)
+  assert.equal(r.min, 349000); // 348 928 → 349 000
+  assert.equal(r.max, 393000); // 393 472 → 393 000
+  assert.equal(r.mid, 371000);
   assert.equal(r.min % 1000, 0);
   assert.equal(r.max % 1000, 0);
 });
 
-test('базовые значения по типам объекта', () => {
-  assert.equal(ok(house).value, 4100 * 140);
-  assert.equal(ok({ ...house, type: 'doubleHouse' }).value, 4260 * 140);
+test('базовые значения по типам объекта (Roxel, Haus 1995 → 1,16, участок 450 м² → 0,99)', () => {
+  near(ok(house).value, 3900 * 140 * 1.16 * 0.99);
+  near(ok({ ...house, type: 'doubleHouse' }).value, 3600 * 140 * 1.16 * 0.99);
+  near(ok({ ...house, type: 'rowHouse' }).value, 3300 * 140 * 1.16 * 0.99);
 });
 
-test('границы года постройки', () => {
-  assert.equal(yearFactor(1945), 0.92);
-  assert.equal(yearFactor(1946), 0.9);
-  assert.equal(yearFactor(2015), 1.1);
+test('цены по районам: значения Андреаса, MFH — городские 3 200, «Anderer Stadtteil» — Standardwert', () => {
+  assert.deepEqual(cfg.BASE_PRICE_PER_SQM.mitte, {
+    apartment: 4000, house: 5200, doubleHouse: 4800, rowHouse: 4400, multiFamily: 3200,
+  });
+  assert.equal(cfg.BASE_PRICE_PER_SQM.sentruperHoehe.apartment, 4600);
+  assert.equal(cfg.BASE_PRICE_PER_SQM.coerde.apartment, 2300);
+  assert.deepEqual(cfg.BASE_PRICE_PER_SQM.other, {
+    apartment: 2900, house: 3700, doubleHouse: 3400, rowHouse: 3150, multiFamily: 3200,
+  });
+  for (const d of cfg.DISTRICTS) assert.equal(cfg.BASE_PRICE_PER_SQM[d].multiFamily, 3200, d);
+});
+
+test('границы года постройки: отдельные коэффициенты для Whg. и Haus', () => {
+  assert.equal(yearFactor(1945), 1.09);
+  assert.equal(yearFactor(1946), 1.05);
+  assert.equal(yearFactor(1989), 0.97);
+  assert.equal(yearFactor(2004), 1.16);
+  assert.equal(yearFactor(2014), 1.25);
+  assert.equal(yearFactor(2015), 1.25);
+  assert.equal(yearFactor(1945, 'house'), 1.01);
+  assert.equal(yearFactor(1946, 'house'), 0.99);
+  assert.equal(yearFactor(1989, 'house'), 1.03);
+  assert.equal(yearFactor(2004, 'house'), 1.16);
+  assert.equal(yearFactor(2014, 'house'), 1.23);
+  assert.equal(yearFactor(2015, 'house'), 1.27);
+});
+
+test('Baujahr: квартира и дом считаются по своим таблицам', () => {
+  near(ok({ ...apt, yearBuilt: 1930 }).value, 4000 * 80 * 1.09);
+  near(ok({ ...house, yearBuilt: 2020 }).value, 3900 * 140 * 1.27 * 0.99);
+});
+
+test('Terrasse und Balkon у квартиры: общий коэффициент 1,05, один раз', () => {
+  const base = ok(apt).value;
+  near(ok({ ...apt, options: ['balcony'] }).value, base * 1.05);
+  near(ok({ ...apt, options: ['terrace'] }).value, base * 1.05);
+  near(ok({ ...apt, options: ['balcony', 'terrace'] }).value, base * 1.05); // не 1,05²
+  near(ok({ ...apt, options: ['balcony', 'terrace', 'parquet'] }).value, base * 1.05 * cfg.OPTION_FACTOR.parquet);
+  // дом: прежние отдельные множители (в таблице Андреаса значение только для Whg.)
+  near(ok({ ...house, options: ['terrace'] }).value, ok(house).value * cfg.OPTION_FACTOR.terrace);
+});
+
+test('Keller и Nutzung: значения для дома и квартиры', () => {
+  const h = ok(house).value;
+  near(ok({ ...house, cellar: 'full' }).value, h * 1.0);
+  near(ok({ ...house, cellar: 'none' }).value, h * 0.95);
+  near(ok({ ...house, cellar: 'partial' }).value, h * 0.975); // TODO: среднее
+  near(ok({ ...house, occupancy: 'rented' }).value, h * 1.0); // у дома локального фактора нет
+  near(ok({ ...apt, occupancy: 'rented' }).value, ok(apt).value * 0.91);
+  near(ok({ ...apt, occupancy: 'selfUsed' }).value, ok(apt).value);
+});
+
+test('Grundstücksgröße (Haus): 0,90 / 0,99 / 1,11', () => {
+  const at = (plot: number) => ok({ ...house, plot }).value / ok({ ...house, plot: 450 }).value;
+  near(at(299) * 0.99, 0.9);
+  near(at(300) * 0.99, 0.99);
+  near(at(599) * 0.99, 0.99);
+  near(at(600) * 0.99, 1.11);
 });
 
 test('состояние, энергокласс и отопление влияют в нужную сторону', () => {
@@ -127,11 +183,12 @@ test('крайние допустимые значения считаются б
 });
 
 test('каждый район и вариант настроен в конфигурации', () => {
-  for (const d of cfg.DISTRICTS) assert.ok(cfg.DISTRICT_FACTOR[d] > 0, d);
+  for (const d of cfg.DISTRICTS) {
+    for (const t of cfg.PROPERTY_TYPES.filter(cfg.isResidential)) assert.ok(cfg.BASE_PRICE_PER_SQM[d][t] > 0, `${d}/${t}`);
+  }
   for (const c of cfg.ENERGY_CLASSES) assert.ok(cfg.ENERGY_FACTOR[c] > 0, c);
   for (const h of cfg.HEATINGS) assert.ok(cfg.HEATING_FACTOR[h] > 0, h);
   for (const c of cfg.CONDITIONS) assert.ok(cfg.CONDITION_FACTOR[c] > 0, c);
-  for (const t of cfg.PROPERTY_TYPES.filter(cfg.isResidential)) assert.ok(cfg.BASE_PRICE_PER_SQM[t] > 0, t);
 });
 
 import { buildLeadMessage, sanitizeDistrictOther } from './leadMessage.ts';
@@ -145,7 +202,7 @@ test('текст заявки содержит параметры и диапа�
   const m = buildLeadMessage({ ...apt, options: ['balcony'] }, r, L, 'de', '2026-12-02');
   assert.match(m, /Objektart: Wohnung/);
   assert.match(m, /Wohnfläche: 80 m²/);
-  assert.match(m, /Berechnete Spanne: .*301\.000 € – .*339\.000 €/);
+  assert.match(m, /Berechnete Spanne: .*349\.000 € – .*393\.000 €/);
   assert.match(m, /Optionen: Balkon/);
   assert.doesNotMatch(m, /[<>\n]/);
 });
@@ -161,11 +218,11 @@ const labels = (extra: Record<string, Record<string, string>> = {}) => ({
 });
 
 test('суммарная поправка за опции ограничена потолком сверху', () => {
-  const all = ok({ ...house, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full', parking: ALL_PARKING });
+  const all = ok({ ...house, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full' });
   assert.ok(all.optionsFactorRaw > cfg.OPTIONS_TOTAL_LIMITS.max, 'сырое значение выше потолка');
   assert.equal(all.optionsFactor, cfg.OPTIONS_TOTAL_LIMITS.max);
   // при потолке цена = база × потолок (остальные поправки нейтральны)
-  assert.ok(Math.abs(all.value - 4100 * 140 * cfg.OPTIONS_TOTAL_LIMITS.max * 1.0) < 1e-6);
+  assert.ok(Math.abs(all.value - 3900 * 140 * 1.16 * 0.99 * cfg.OPTIONS_TOTAL_LIMITS.max) < 1e-6);
 });
 
 test('суммарная поправка за опции ограничена потолком снизу', () => {
@@ -179,7 +236,7 @@ test('суммарная поправка за опции ограничена �
     const r = ok(input);
     assert.ok(r.optionsFactorRaw < 0.9, 'сырое значение ниже потолка');
     assert.equal(r.optionsFactor, 0.9);
-    assert.ok(Math.abs(r.value - 4000 * 80 * 0.9) < 1e-6);
+    assert.ok(Math.abs(r.value - 4000 * 1.16 * 80 * 0.9) < 1e-6);
   } finally {
     cfg.OPTIONS_TOTAL_LIMITS.min = saved;
   }
@@ -189,9 +246,9 @@ test('суммарная поправка за опции ограничена �
 test('набор опций не выводит итог за общий предохранитель 0.55–1.45', () => {
   const r = ok({
     ...house, yearBuilt: 2020, condition: 'new', energy: 'aPlus', heating: 'heatPump',
-    plot: 900, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full', parking: ALL_PARKING,
+    plot: 900, options: PLUS, kitchen: 'fitted', bathrooms: 4, cellar: 'full',
   });
-  assert.ok(r.pricePerSqm <= Math.round(4100 * cfg.TOTAL_FACTOR_LIMITS.max / 10) * 10);
+  assert.ok(r.pricePerSqm <= Math.round(3900 * cfg.TOTAL_FACTOR_LIMITS.max / 10) * 10);
 });
 
 test('без выбранных опций поправка = 1 (по умолчанию «не выбрано»)', () => {
@@ -200,10 +257,9 @@ test('без выбранных опций поправка = 1 (по умолч
   assert.equal(r.optionsFactorRaw, 1);
 });
 
-test('«Anderer Stadtteil»: коэффициент 1.00, текст не влияет на цену и попадает в заявку', () => {
-  assert.equal(cfg.DISTRICT_FACTOR.other, 1);
+test('«Anderer Stadtteil»: Standardwert, текст не влияет на цену и попадает в заявку', () => {
   const a = ok({ ...apt, district: 'other', districtOther: 'Telgte' });
-  assert.equal(a.value, ok(apt).value); // как нейтральный Mitte (1.00)
+  near(a.value, 2900 * 1.16 * 80); // строка «Anderer Stadtteil (Standardwert)»
   assert.equal(a.value, ok({ ...apt, district: 'other' }).value);
   const m = buildLeadMessage({ ...apt, district: 'other', districtOther: 'Telgte' }, a, labels(), 'de', 'x');
   assert.match(m, /Stadtteil: Anderer Stadtteil \(Telgte\)/);
@@ -273,8 +329,8 @@ const commercial: CalcInput = { type: 'commercial', commercialType: 'office', co
 const mfh: CalcInput = { ...house, type: 'multiFamily', area: 400, rooms: 20, plot: 800 };
 
 test('Mehrfamilienhaus: база 3 200 €/м², параметры как у дома (участок обязателен)', () => {
-  assert.equal(cfg.BASE_PRICE_PER_SQM.multiFamily, 3200);
-  assert.equal(ok(mfh).value, 3200 * 400 * 1.03); // участок 800 м² → 1.03
+  assert.equal(cfg.CITY_PRICE_PER_SQM.multiFamily, 3200);
+  near(ok(mfh).value, 3200 * 400 * 1.16 * 1.11); // Baujahr 1995 (Haus) → 1,16, участок 800 м² → 1,11
   assert.ok(validateInput({ ...mfh, plot: undefined }, NOW).plot);
   assert.ok(validateInput({ ...mfh, area: 3000 }, NOW).area);
   assert.equal(validateInput({ ...mfh, area: 2000 }, NOW).area, undefined);
@@ -282,7 +338,9 @@ test('Mehrfamilienhaus: база 3 200 €/м², параметры как у д
 
 test('Grundstück: площадь × Bodenrichtwert района × Erschließung', () => {
   const full = ok(land);
-  assert.equal(full.value, 600 * cfg.LAND_PRICE_PER_SQM.roxel);
+  assert.equal(full.value, 600 * 740);
+  assert.equal(cfg.LAND_PRICE_PER_SQM.sentruperHoehe, 1750);
+  assert.equal(cfg.LAND_PRICE_PER_SQM.other, 540);
   assert.ok(ok({ ...land, servicing: 'partial' }).value < full.value);
   assert.ok(ok({ ...land, servicing: 'none' }).value < ok({ ...land, servicing: 'partial' }).value);
   assert.ok(full.showPerSqm);
@@ -292,13 +350,31 @@ test('Grundstück: площадь × Bodenrichtwert района × Erschließun
 });
 
 test('Garage / Stellplatz: количество × цена за единицу по типу', () => {
-  assert.equal(ok(garage).value, 2 * cfg.GARAGE_PRICE_PER_UNIT.single);
-  assert.equal(ok({ ...garage, garageCount: 4 }).value, 4 * cfg.GARAGE_PRICE_PER_UNIT.single);
-  assert.equal(ok({ ...garage, garageType: 'carport', garageCount: 1 }).value, cfg.GARAGE_PRICE_PER_UNIT.carport);
+  assert.deepEqual(
+    [cfg.GARAGE_PRICE_PER_UNIT.single, cfg.GARAGE_PRICE_PER_UNIT.underground, cfg.GARAGE_PRICE_PER_UNIT.space],
+    [22000, 33600, 12400],
+  );
+  assert.equal(ok(garage).value, 2 * 22000);
+  assert.equal(ok({ ...garage, garageCount: 4 }).value, 4 * 22000);
+  assert.equal(ok({ ...garage, garageType: 'underground', garageCount: 1 }).value, 33600);
+  assert.equal(ok({ ...garage, garageType: 'space', garageCount: 3 }).value, 3 * 12400);
   assert.equal(ok(garage).showPerSqm, false);
+  assert.equal(ok(garage).consultation, false);
   for (const c of [0, 5, 1.5, NaN]) assert.ok(validateInput({ ...garage, garageCount: c }, NOW).garageCount, String(c));
   assert.ok(validateInput({ ...garage, garageType: undefined }, NOW).garageType);
-  for (const t of cfg.GARAGE_TYPES) assert.ok(cfg.GARAGE_PRICE_PER_UNIT[t] > 0, t);
+});
+
+test('Doppelgarage и Carport: цены нет — только пометка «Beratung»', () => {
+  for (const garageType of ['double', 'carport'] as const) {
+    const r = ok({ ...garage, garageType, garageCount: 2 });
+    assert.equal(r.notApplicable, true, garageType);
+    assert.equal(r.notApplicableReason, 'consultation');
+    assert.equal(r.consultation, true);
+    assert.equal(r.value, 0);
+    const m = buildLeadMessage({ ...garage, garageType }, r, labels({ types: { garage: 'Garage / Stellplatz' } }), 'de', 'x');
+    assert.match(m, /Beratung/);
+    assert.doesNotMatch(m, /Berechnete/);
+  }
 });
 
 test('Gewerbe / Sonstiges: расчёта нет, индивидуальная оценка', () => {
@@ -314,18 +390,28 @@ test('Gewerbe / Sonstiges: расчёта нет, индивидуальная �
   assert.doesNotMatch(m, /Berechnete/);
 });
 
-test('парковка: 0 = нет, убывающая отдача, потолок на группу', () => {
-  assert.equal(parkingFactor(undefined), 1);
-  assert.equal(parkingFactor({ garage: 0 }), 1);
-  const one = parkingFactor({ garage: 1 }) - 1;
-  const two = parkingFactor({ garage: 2 }) - 1;
-  const three = parkingFactor({ garage: 3 }) - 1;
-  assert.ok(two > one && three > two, 'больше единиц — больше надбавка');
-  assert.ok(two - one < one, 'вторая единица даёт меньше первой');
-  assert.ok(three - two < two - one, 'третья — ещё меньше');
-  assert.equal(parkingFactor(ALL_PARKING), cfg.PARKING_TOTAL_LIMITS.max); // потолок группы
-  assert.equal(parkingFactor({ garage: 99 }), parkingFactor({ garage: 4 })); // количество ограничено 4
-  assert.equal(ok({ ...apt, parking: { garage: 2 } }).optionsFactorRaw, parkingFactor({ garage: 2 }));
+test('парковка в составе объекта: цена за штуку × количество прибавляется к результату', () => {
+  assert.deepEqual(parkingExtra(undefined), { eur: 0, consultation: false });
+  assert.deepEqual(parkingExtra({ garage: 0 }), { eur: 0, consultation: false });
+  assert.equal(parkingExtra({ garage: 2 }).eur, 2 * 22000);
+  assert.equal(parkingExtra({ parkingSpace: 1, undergroundGarage: 3 }).eur, 12400 + 3 * 33600);
+  assert.equal(parkingExtra({ garage: 99 }).eur, 4 * 22000); // количество ограничено 4
+  const base = ok(apt).value;
+  near(ok({ ...apt, parking: { garage: 2, parkingSpace: 1 } }).value, base + 2 * 22000 + 12400);
+  assert.equal(ok({ ...apt, parking: { garage: 2 } }).optionsFactorRaw, 1); // на множители не влияет
+});
+
+test('парковка: €/м² не включает фиксированную надбавку; Carport — «Beratung» без цены', () => {
+  const plain = ok(apt);
+  const withGarage = ok({ ...apt, parking: { garage: 1 } });
+  assert.equal(withGarage.pricePerSqm, plain.pricePerSqm);
+  assert.equal(withGarage.pricePerSqmMin, plain.pricePerSqmMin);
+  assert.ok(withGarage.mid > plain.mid);
+  const carport = ok({ ...apt, parking: { carport: 2 } });
+  assert.equal(carport.consultation, true);
+  assert.equal(carport.notApplicable, false);
+  assert.equal(carport.value, plain.value); // Carport в цену не входит
+  assert.equal(plain.consultation, false);
 });
 
 test('парковка и количество гаражей попадают в заявку числом; Garage-объект — тип и количество', () => {

@@ -70,7 +70,9 @@ export const buildLeadMessage = (
       ? [
           result.notApplicableReason === 'commercial'
             ? 'Rechner nicht anwendbar (Gewerbe / Sonstiges) - individuelle Einschätzung erforderlich'
-            : 'Rechner nicht anwendbar (Erbbaurecht) - individuelle Bewertung erforderlich',
+            : result.notApplicableReason === 'consultation'
+              ? 'Kein Rechnerpreis (Doppelgarage / Carport) - Beratung erforderlich'
+              : 'Rechner nicht anwendbar (Erbbaurecht) - individuelle Bewertung erforderlich',
         ]
       : [
           `Berechnete Mitte: ${eur(result.mid)}`,
@@ -78,6 +80,7 @@ export const buildLeadMessage = (
           ...(result.showPerSqm
             ? [`Preis pro m²: ${eur(result.pricePerSqmMin)} – ${eur(result.pricePerSqmMax)}`]
             : []),
+          ...(result.consultation ? ['Parken ohne Rechnerpreis (z. B. Carport): Beratung'] : []),
         ];
 
   if (input.type === 'commercial') {
