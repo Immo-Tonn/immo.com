@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/app.js",
     "init-ts": "tsc --init",
-    "test:rebuild": "tsc && node --test test/rebuild-hook.test.mjs test/rebuild-reconcile.test.mjs"
+    "test:rebuild": "tsc && node --test test/rebuild-hook.test.mjs test/rebuild-reconcile.test.mjs",
+    "test:email": "tsc && node --test test/email.test.mjs"
   },
   "keywords": [
     "api",
