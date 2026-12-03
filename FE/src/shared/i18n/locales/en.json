@@ -535,8 +535,11 @@
         "angelmodde": "Angelmodde",
         "mauritz": "Mauritz",
         "sentruperHoehe": "Sentruper Höhe",
-        "gremmendorf": "Gremmendorf"
-      }
+        "gremmendorf": "Gremmendorf",
+        "other": "Other district"
+      },
+      "otherLabel": "Which district / place?",
+      "otherHint": "Optional, maximum 80 characters."
     },
     "step3": {
       "heading": "How large and how old is the property?",
@@ -585,19 +588,86 @@
         "other": "Other",
         "unknown": "I don't know"
       },
-      "featuresLabel": "Special features (optional)",
-      "features": {
-        "balcony": "Balcony / terrace",
-        "parking": "Parking space / garage",
-        "garden": "Garden"
+      "selectPlaceholder": "Please select",
+      "optionalHint": "All details in the groups below are optional.",
+      "clear": "Clear selection",
+      "groups": {
+        "outdoor": "Outdoor areas",
+        "equipment": "Flooring and features",
+        "bath": "Bathrooms",
+        "cellar": "Basement and extra rooms",
+        "parking": "Parking",
+        "energy": "Energy",
+        "comfort": "Comfort",
+        "legal": "Legal and use"
       },
-      "selectPlaceholder": "Please select"
+      "options": {
+        "balcony": "Balcony",
+        "terrace": "Terrace",
+        "roofTerrace": "Roof terrace",
+        "loggia": "Loggia",
+        "garden": "Garden",
+        "wintergarten": "Conservatory",
+        "parquet": "Parquet / wooden floor",
+        "underfloorHeating": "Underfloor heating",
+        "fireplace": "Fireplace / tiled stove",
+        "airCon": "Air conditioning",
+        "smartHome": "Smart home",
+        "shutters": "Roller shutters",
+        "tripleGlazing": "Triple glazing",
+        "alarm": "Alarm system",
+        "guestWc": "Guest WC",
+        "storage": "Storage room",
+        "atticConverted": "Converted attic",
+        "parkingSpace": "Parking space",
+        "garage": "Garage",
+        "undergroundGarage": "Underground garage",
+        "carport": "Carport",
+        "photovoltaic": "Photovoltaics",
+        "solarThermal": "Solar thermal",
+        "insulation": "Facade / roof insulation",
+        "barrierFree": "Step-free access",
+        "grannyFlat": "Granny flat",
+        "saunaPool": "Sauna / pool",
+        "listed": "Listed building"
+      },
+      "kitchenLabel": "Fitted kitchen",
+      "kitchens": {
+        "fitted": "Fitted kitchen included",
+        "none": "No fitted kitchen"
+      },
+      "bathroomsLabel": "Number of bathrooms",
+      "bathrooms": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4 or more"
+      },
+      "cellarLabel": "Basement",
+      "cellars": {
+        "full": "Full basement",
+        "partial": "Partial basement",
+        "none": "No basement"
+      },
+      "erbbauLabel": "Leasehold (Erbbaurecht)",
+      "erbbau": {
+        "yes": "Yes",
+        "no": "No",
+        "unknown": "I don't know"
+      },
+      "occupancyLabel": "Use",
+      "occupancies": {
+        "selfUsed": "Owner-occupied or vacant",
+        "rented": "Rented out"
+      }
     },
     "result": {
       "title": "Your price guide",
       "range": "Estimated price range",
       "perSqm": "Price per m²",
-      "for": "Guide value for: {{summary}}"
+      "for": "Guide value for: {{summary}}",
+      "erbbauTitle": "Individual valuation required",
+      "erbbauText": "This calculator is not suitable for a property held under a heritable building right (Erbbaurecht): the value depends heavily on the remaining term, ground rent and contract terms. We therefore do not show a price range. Please request an individual valuation."
     },
     "hinweis": {
       "title": "Important notice",

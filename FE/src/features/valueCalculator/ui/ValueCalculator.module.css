@@ -84,7 +84,7 @@
 }
 
 .stepTitle {
-  margin: 0 0 18px;
+  margin: 0 0 28px;
   font-family: var(--h-display);
   font-size: var(--h-h1-long);
   font-weight: 500;
@@ -112,14 +112,14 @@
 
 /* --- группы выбора --- */
 .group {
-  margin: 0 0 20px;
+  margin: 0 0 28px;
   padding: 0;
   border: 0;
   min-width: 0;
 }
 .legend {
   padding: 0;
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-size: 1rem;
   font-weight: 600;
   color: var(--h-on-paper);
@@ -135,15 +135,99 @@
   white-space: nowrap;
   border: 0;
 }
-.cards {
+/* варианты выбора: один столбец; на широком экране длинные списки — 2 колонки равной ширины.
+   Все плитки одной ширины и высоты (grid-auto-rows: 1fr), зазор 12px. */
+.list,
+.listWide {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   gap: 12px;
 }
-.chips {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-  gap: 10px;
+@media (min-width: 640px) {
+  .listWide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* блок группы опций шага 4 */
+.block {
+  margin: 0 0 32px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.blockTitle {
+  padding: 0;
+  margin: 0 0 14px;
+  font-family: var(--h-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--h-on-paper);
+}
+.sub {
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.sub + .listWide {
+  margin-top: 24px;
+}
+.sub:first-child {
+  margin-top: 0;
+}
+.subLegend {
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--h-on-paper);
+}
+.clear {
+  min-height: 44px;
+  margin: 8px 0 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-family: var(--h-sans);
+  font-size: 0.9375rem;
+  color: var(--h-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hint {
+  display: block;
+  margin: 0 0 24px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--h-on-paper-muted);
+}
+.field .hint {
+  margin: 6px 0 0;
+}
+.warn {
+  margin: 0 0 24px;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 14px;
+  border: 2px solid var(--h-danger);
+  background: #fff;
+  color: var(--h-on-paper);
+}
+.warn p {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.warn p:last-child {
+  margin-bottom: 0;
+}
+.warnTitle {
+  font-family: var(--h-display);
+  font-size: 1.375rem !important;
+  font-weight: 600;
+  color: var(--h-danger);
 }
 
 /* радио/чекбокс как большая кнопка; сам input скрыт визуально, но фокусируем */
@@ -200,7 +284,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 16px;
-  margin-bottom: 8px;
+  margin: 0 0 24px;
 }
 .field {
   display: flex;
@@ -228,6 +312,18 @@
   font-size: 1rem; /* 16px: iOS не приближает страницу при фокусе */
   line-height: 1.4;
 }
+/* свой селект: нативная стрелка убрана, своя — в 16px от правого края, текст не заходит под неё */
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 48px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%23160c20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 14px 9px;
+  cursor: pointer;
+}
 .field input:hover,
 .field select:hover {
   border-color: rgba(22, 12, 32, 0.7);
@@ -235,14 +331,14 @@
 .field input:focus,
 .field select:focus {
   outline: none;
-  background: #fff;
+  background-color: #fff;
   border-color: var(--h-accent);
   box-shadow: 0 0 0 3px rgba(36, 87, 197, 0.28);
 }
 .field input[aria-invalid='true'],
 .field select[aria-invalid='true'] {
   border-color: var(--h-danger);
-  background: #fff;
+  background-color: #fff;
 }
 .check {
   display: flex;
@@ -446,9 +542,6 @@
 
 @media (max-width: 560px) {
   .grid2 {
-    grid-template-columns: 1fr;
-  }
-  .cards {
     grid-template-columns: 1fr;
   }
   .nav {

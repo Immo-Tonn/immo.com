@@ -3,12 +3,15 @@ import type { FormEvent, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from '@shared/lib/localeRouter';
 import {
-  CONDITIONS, DISTRICTS, ENERGY_CLASSES, HEATINGS, LIMITS, PROPERTY_TYPES,
-  RANGE_PERCENT, STAND, isHouse,
+  BATHROOMS, CELLARS, CONDITIONS, DISTRICTS, DISTRICT_OTHER_MAX, ENERGY_CLASSES, ERBBAURECHT,
+  HEATINGS, KITCHENS, LIMITS, OCCUPANCIES, OPTION_GROUPS, PROPERTY_TYPES, RANGE_PERCENT, STAND,
+  isHouse, optionApplies,
 } from '../model/config';
 import type {
-  Condition, District, EnergyClass, Feature, Heating, PropertyType,
+  Bathrooms, Cellar, Condition, District, EnergyClass, Erbbaurecht, Heating, Kitchen,
+  Occupancy, Option, PropertyType,
 } from '../model/config';
+import { sanitizeDistrictOther } from '../model/leadMessage';
 import { calculate, validateInput } from '../model/calculate';
 import type { CalcInput, CalcErrorCode } from '../model/calculate';
 import { trackCalculator } from '../model/analytics';
@@ -21,6 +24,7 @@ const TOTAL_STEPS = 5;
 interface Draft {
   type: PropertyType | '';
   district: District | '';
+  districtOther: string;
   area: string;
   rooms: string;
   year: string;
@@ -30,11 +34,17 @@ interface Draft {
   condition: Condition | '';
   energy: EnergyClass | '';
   heating: Heating | '';
-  features: Feature[];
+  options: Option[];
+  kitchen: Kitchen | '';
+  bathrooms: Bathrooms | '';
+  cellar: Cellar | '';
+  erbbau: Erbbaurecht | '';
+  occupancy: Occupancy | '';
 }
 const EMPTY: Draft = {
-  type: '', district: '', area: '', rooms: '', year: '', plot: '', floor: '',
-  lift: false, condition: '', energy: '', heating: '', features: [],
+  type: '', district: '', districtOther: '', area: '', rooms: '', year: '', plot: '', floor: '',
+  lift: false, condition: '', energy: '', heating: '', options: [],
+  kitchen: '', bathrooms: '', cellar: '', erbbau: '', occupancy: '',
 };
 
 type FieldKey = CalcErrorCode | 'type' | 'district' | 'condition' | 'energy' | 'heating';
@@ -50,7 +60,14 @@ const toInput = (d: Draft): CalcInput | null => {
     floor: d.type === 'apartment' ? num(d.floor) : undefined,
     lift: d.type === 'apartment' ? d.lift : undefined,
     condition: d.condition, energy: d.energy, heating: d.heating,
-    features: d.features.filter(f => isHouse(d.type as PropertyType) || f !== 'garden'),
+    options: d.options.filter(o => optionApplies(o, d.type as PropertyType)),
+    kitchen: d.kitchen || undefined,
+    bathrooms: d.bathrooms || undefined,
+    cellar: d.cellar || undefined,
+    erbbaurecht: d.erbbau || undefined,
+    occupancy: d.occupancy || undefined,
+    districtOther:
+      d.district === 'other' ? sanitizeDistrictOther(d.districtOther).trim() || undefined : undefined,
   };
 };
 
@@ -94,7 +111,9 @@ const ValueCalculator = () => {
     setDraft(d => {
       const next = { ...d, [k]: v };
       // при смене типа убираем то, что к новому типу не относится
-      if (k === 'type' && v === 'apartment') next.features = d.features.filter(f => f !== 'garden');
+      if (k === 'type' && v) {
+        next.options = d.options.filter(o => optionApplies(o, v as PropertyType));
+      }
       return next;
     });
 
@@ -161,7 +180,7 @@ const ValueCalculator = () => {
   ) => (
     <fieldset className={styles.group} aria-describedby={invalid ? `${name}-err` : undefined}>
       <legend className={visibleLegend ? styles.legend : styles.srOnly}>{legend}</legend>
-      <div className={small ? styles.chips : styles.cards}>
+      <div className={small ? styles.listWide : styles.list}>
         {values.map(v => (
           <label key={v} className={styles.option}>
             <input
@@ -226,6 +245,88 @@ const ValueCalculator = () => {
   const labelsOf = (key: string) =>
     t(key, { returnObjects: true }) as unknown as Record<string, string>;
 
+  const toggleOption = (o: Option, on: boolean) =>
+    set('options', on ? [...draft.options, o] : draft.options.filter(x => x !== o));
+
+  /** Необязательный одиночный выбор: по умолчанию ничего не выбрано, выбор можно снять. */
+  const optionalRadio = <V extends string | number>(
+    name: string, legend: string, values: V[], current: V | '', labels: Record<string, string>,
+    onPick: (v: V | '') => void,
+  ) => (
+    <fieldset className={styles.sub}>
+      <legend className={styles.subLegend}>{legend}</legend>
+      <div className={styles.listWide}>
+        {values.map(v => (
+          <label key={String(v)} className={styles.option}>
+            <input
+              type="radio" name={name} value={String(v)} checked={current === v}
+              onChange={() => onPick(v)}
+              onClick={() => { if (current === v) onPick(''); }}
+            />
+            <span>{labels[String(v)]}</span>
+          </label>
+        ))}
+      </div>
+      {current !== '' && (
+        <button type="button" className={styles.clear} onClick={() => onPick('')}>
+          {t('valueCalculator.step4.clear')}
+        </button>
+      )}
+    </fieldset>
+  );
+
+  const checkList = (opts: Option[], extra?: ReactNode) => (
+    <div className={styles.listWide}>
+      {opts.map(o => (
+        <label key={o} className={styles.option}>
+          <input
+            type="checkbox" checked={draft.options.includes(o)}
+            onChange={e => toggleOption(o, e.target.checked)}
+          />
+          <span>{t(`valueCalculator.step4.options.${o}`)}</span>
+        </label>
+      ))}
+      {extra}
+    </div>
+  );
+
+  const groupBlock = (id: string, all: Option[]) => {
+    if (!draft.type) return null;
+    const opts = all.filter(o => optionApplies(o, draft.type as PropertyType));
+    const liftTile = id === 'comfort' && !house ? (
+      <label key="lift" className={styles.option}>
+        <input
+          type="checkbox" checked={draft.lift} onChange={e => set('lift', e.target.checked)}
+        />
+        <span>{t('valueCalculator.step3.lift')}</span>
+      </label>
+    ) : null;
+    const s4 = (k: string) => labelsOf(`valueCalculator.step4.${k}`);
+    const hasSub = ['equipment', 'bath', 'cellar', 'legal'].includes(id);
+    if (opts.length === 0 && !liftTile && !hasSub) return null; // нет применимых опций к этому типу
+    return (
+      <fieldset key={id} className={styles.block}>
+        <legend className={styles.blockTitle}>{t(`valueCalculator.step4.groups.${id}`)}</legend>
+        {id === 'legal' &&
+          optionalRadio('erbbau', t('valueCalculator.step4.erbbauLabel'), ERBBAURECHT,
+            draft.erbbau, s4('erbbau'), v => set('erbbau', v))}
+        {(opts.length > 0 || liftTile) && checkList(opts, liftTile)}
+        {id === 'equipment' &&
+          optionalRadio('kitchen', t('valueCalculator.step4.kitchenLabel'), KITCHENS,
+            draft.kitchen, s4('kitchens'), v => set('kitchen', v))}
+        {id === 'bath' &&
+          optionalRadio('bathrooms', t('valueCalculator.step4.bathroomsLabel'), BATHROOMS,
+            draft.bathrooms, s4('bathrooms'), v => set('bathrooms', v))}
+        {id === 'cellar' &&
+          optionalRadio('cellar', t('valueCalculator.step4.cellarLabel'), CELLARS,
+            draft.cellar, s4('cellars'), v => set('cellar', v))}
+        {id === 'legal' &&
+          optionalRadio('occupancy', t('valueCalculator.step4.occupancyLabel'), OCCUPANCIES,
+            draft.occupancy, s4('occupancies'), v => set('occupancy', v))}
+      </fieldset>
+    );
+  };
+
   const nav = (last?: boolean) => (
     <div className={styles.nav}>
       {step > 1 && (
@@ -249,7 +350,9 @@ const ValueCalculator = () => {
     input && result
       ? [
           t(`valueCalculator.step1.types.${input.type}`),
-          t(`valueCalculator.step2.districts.${input.district}`),
+          input.district === 'other' && input.districtOther
+            ? input.districtOther
+            : t(`valueCalculator.step2.districts.${input.district}`),
           `${nf.format(input.area)} m²`,
         ].join(', ')
       : '';
@@ -295,6 +398,20 @@ const ValueCalculator = () => {
               labelsOf('valueCalculator.step2.districts'), v => set('district', v),
               !!errors.district, true,
             )}
+            {draft.district === 'other' && (
+              <div className={styles.field}>
+                <label htmlFor="f-district-other">{t('valueCalculator.step2.otherLabel')}</label>
+                <input
+                  id="f-district-other" type="text" autoComplete="off" maxLength={DISTRICT_OTHER_MAX}
+                  value={draft.districtOther}
+                  onChange={e => set('districtOther', sanitizeDistrictOther(e.target.value))}
+                  aria-describedby="f-district-other-hint"
+                />
+                <span className={styles.hint} id="f-district-other-hint">
+                  {t('valueCalculator.step2.otherHint')}
+                </span>
+              </div>
+            )}
             {nav()}
           </form>
         )}
@@ -316,15 +433,6 @@ const ValueCalculator = () => {
                 textField('f-floor', t('valueCalculator.step3.floor'), 'floor', 'floor',
                   'valueCalculator.step3.errFloor', 'numeric', lim.floor)}
             </div>
-            {!house && (
-              <label className={styles.check}>
-                <input
-                  type="checkbox" checked={draft.lift}
-                  onChange={e => set('lift', e.target.checked)}
-                />
-                <span>{t('valueCalculator.step3.lift')}</span>
-              </label>
-            )}
             {nav()}
           </form>
         )}
@@ -345,23 +453,8 @@ const ValueCalculator = () => {
                 draft.heating, labelsOf('valueCalculator.step4.heatings'),
                 v => set('heating', v), !!errors.heating)}
             </div>
-            <fieldset className={styles.group}>
-              <legend className={styles.legend}>{t('valueCalculator.step4.featuresLabel')}</legend>
-              <div className={styles.chips}>
-                {(['balcony', 'parking', ...(house ? ['garden'] : [])] as Feature[]).map(f => (
-                  <label key={f} className={styles.option}>
-                    <input
-                      type="checkbox" checked={draft.features.includes(f)}
-                      onChange={e =>
-                        set('features', e.target.checked
-                          ? [...draft.features, f]
-                          : draft.features.filter(x => x !== f))}
-                    />
-                    <span>{t(`valueCalculator.step4.features.${f}`)}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <p className={styles.hint}>{t('valueCalculator.step4.optionalHint')}</p>
+            {OPTION_GROUPS.map(g => groupBlock(g.id, g.options))}
             {nav(true)}
           </form>
         )}
@@ -369,6 +462,13 @@ const ValueCalculator = () => {
         {step === TOTAL_STEPS && result && input && (
           <div>
             {heading(t('valueCalculator.result.title'))}
+            {result.notApplicable ? (
+              <div className={styles.warn} role="alert">
+                <p className={styles.warnTitle}>{t('valueCalculator.result.erbbauTitle')}</p>
+                <p>{t('valueCalculator.result.erbbauText')}</p>
+                <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
+              </div>
+            ) : (
             <div className={styles.result}>
               <p className={styles.resultLabel}>{t('valueCalculator.result.range')}</p>
               <p className={styles.resultRange}>
@@ -382,6 +482,7 @@ const ValueCalculator = () => {
               </p>
               <p className={styles.resultFor}>{t('valueCalculator.result.for', { summary })}</p>
             </div>
+            )}
 
             <aside className={styles.notice} aria-labelledby="calc-notice-title">
               <h3 id="calc-notice-title">{t('valueCalculator.hinweis.title')}</h3>

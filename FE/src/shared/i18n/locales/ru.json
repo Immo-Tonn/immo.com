@@ -539,8 +539,11 @@
         "angelmodde": "Angelmodde",
         "mauritz": "Mauritz",
         "sentruperHoehe": "Sentruper Höhe",
-        "gremmendorf": "Gremmendorf"
-      }
+        "gremmendorf": "Gremmendorf",
+        "other": "Другой район"
+      },
+      "otherLabel": "Какой район / населённый пункт?",
+      "otherHint": "Необязательно, не более 80 символов."
     },
     "step3": {
       "heading": "Какая площадь и год постройки?",
@@ -589,19 +592,86 @@
         "other": "Другое",
         "unknown": "Не знаю"
       },
-      "featuresLabel": "Особенности (по желанию)",
-      "features": {
-        "balcony": "Балкон / терраса",
-        "parking": "Парковка / гараж",
-        "garden": "Сад"
+      "selectPlaceholder": "Выберите",
+      "optionalHint": "Все данные в группах ниже необязательны.",
+      "clear": "Снять выбор",
+      "groups": {
+        "outdoor": "Внешние зоны",
+        "equipment": "Пол и оснащение",
+        "bath": "Ванные",
+        "cellar": "Подвал и подсобные помещения",
+        "parking": "Парковка",
+        "energy": "Энергия",
+        "comfort": "Комфорт",
+        "legal": "Правовые вопросы и использование"
       },
-      "selectPlaceholder": "Выберите"
+      "options": {
+        "balcony": "Балкон",
+        "terrace": "Терраса",
+        "roofTerrace": "Терраса на крыше",
+        "loggia": "Лоджия",
+        "garden": "Сад",
+        "wintergarten": "Зимний сад",
+        "parquet": "Паркет / деревянный пол",
+        "underfloorHeating": "Тёплый пол",
+        "fireplace": "Камин / кафельная печь",
+        "airCon": "Кондиционер",
+        "smartHome": "Умный дом",
+        "shutters": "Рольставни",
+        "tripleGlazing": "Тройное остекление",
+        "alarm": "Сигнализация",
+        "guestWc": "Гостевой санузел",
+        "storage": "Кладовая",
+        "atticConverted": "Оборудованный чердак",
+        "parkingSpace": "Парковочное место",
+        "garage": "Гараж",
+        "undergroundGarage": "Подземный гараж",
+        "carport": "Навес для авто (Carport)",
+        "photovoltaic": "Фотоэлектрические панели",
+        "solarThermal": "Солнечный коллектор",
+        "insulation": "Утепление фасада / крыши",
+        "barrierFree": "Безбарьерный доступ",
+        "grannyFlat": "Отдельная квартира в доме",
+        "saunaPool": "Сауна / бассейн",
+        "listed": "Охрана памятников (Denkmalschutz)"
+      },
+      "kitchenLabel": "Встроенная кухня",
+      "kitchens": {
+        "fitted": "Встроенная кухня есть",
+        "none": "Кухня не встроена"
+      },
+      "bathroomsLabel": "Количество ванных",
+      "bathrooms": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4 и больше"
+      },
+      "cellarLabel": "Подвал",
+      "cellars": {
+        "full": "Полный подвал",
+        "partial": "Частичный подвал",
+        "none": "Нет подвала"
+      },
+      "erbbauLabel": "Право застройки (Erbbaurecht)",
+      "erbbau": {
+        "yes": "Да",
+        "no": "Нет",
+        "unknown": "Не знаю"
+      },
+      "occupancyLabel": "Использование",
+      "occupancies": {
+        "selfUsed": "Занято собственником или пустует",
+        "rented": "Сдаётся в аренду"
+      }
     },
     "result": {
       "title": "Ваша ориентировочная цена",
       "range": "Ориентировочный диапазон цены",
       "perSqm": "Цена за м²",
-      "for": "Ориентир для: {{summary}}"
+      "for": "Ориентир для: {{summary}}",
+      "erbbauTitle": "Нужна индивидуальная оценка",
+      "erbbauText": "Для объекта с правом застройки (Erbbaurecht) этот калькулятор не подходит: стоимость сильно зависит от оставшегося срока, платы за право застройки и условий договора. Поэтому диапазон цены мы не показываем. Пожалуйста, закажите индивидуальную оценку."
     },
     "hinweis": {
       "title": "Важная информация",

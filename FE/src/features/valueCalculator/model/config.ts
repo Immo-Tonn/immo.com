@@ -12,23 +12,87 @@ export type PropertyType = 'apartment' | 'house' | 'doubleHouse' | 'rowHouse';
 export type District =
   | 'mitte' | 'hiltrup' | 'roxel' | 'wolbeck' | 'nienberge' | 'gievenbeck'
   | 'kinderhaus' | 'coerde' | 'angelmodde' | 'mauritz' | 'sentruperHoehe'
-  | 'gremmendorf';
+  | 'gremmendorf' | 'other';
 export type Condition = 'new' | 'wellKept' | 'needsModernisation' | 'needsRenovation';
 export type EnergyClass = 'aPlus' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'unknown';
 export type Heating =
   | 'heatPump' | 'district' | 'gas' | 'oil' | 'pellets' | 'electric' | 'other' | 'unknown';
-export type Feature = 'balcony' | 'parking' | 'garden';
+
+/** Необязательные опции-галочки (шаг 4). Применимость к типу — в OPTION_APPLIES. */
+export type Option =
+  // Außenbereiche
+  | 'balcony' | 'terrace' | 'roofTerrace' | 'loggia' | 'garden' | 'wintergarten'
+  // Boden und Ausstattung
+  | 'parquet' | 'underfloorHeating' | 'fireplace' | 'airCon' | 'smartHome' | 'shutters'
+  | 'tripleGlazing' | 'alarm'
+  // Bäder
+  | 'guestWc'
+  // Keller und Nebenräume
+  | 'storage' | 'atticConverted'
+  // Parken
+  | 'parkingSpace' | 'garage' | 'undergroundGarage' | 'carport'
+  // Energie
+  | 'photovoltaic' | 'solarThermal' | 'insulation'
+  // Komfort
+  | 'barrierFree' | 'grannyFlat' | 'saunaPool'
+  // Rechtliches (доп. пункт из практики оценки)
+  | 'listed';
+export type Kitchen = 'fitted' | 'none';
+export type Bathrooms = 1 | 2 | 3 | 4; // 4 = «4 и больше»
+export type Cellar = 'full' | 'partial' | 'none';
+export type Erbbaurecht = 'yes' | 'no' | 'unknown';
+export type Occupancy = 'selfUsed' | 'rented';
 
 export const PROPERTY_TYPES: PropertyType[] = ['apartment', 'house', 'doubleHouse', 'rowHouse'];
 export const DISTRICTS: District[] = [
   'mitte', 'hiltrup', 'roxel', 'wolbeck', 'nienberge', 'gievenbeck',
-  'kinderhaus', 'coerde', 'angelmodde', 'mauritz', 'sentruperHoehe', 'gremmendorf',
+  'kinderhaus', 'coerde', 'angelmodde', 'mauritz', 'sentruperHoehe', 'gremmendorf', 'other',
 ];
 export const CONDITIONS: Condition[] = ['new', 'wellKept', 'needsModernisation', 'needsRenovation'];
 export const ENERGY_CLASSES: EnergyClass[] = ['aPlus', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'unknown'];
 export const HEATINGS: Heating[] = [
   'heatPump', 'district', 'gas', 'oil', 'pellets', 'electric', 'other', 'unknown',
 ];
+export const KITCHENS: Kitchen[] = ['fitted', 'none'];
+export const BATHROOMS: Bathrooms[] = [1, 2, 3, 4];
+export const CELLARS: Cellar[] = ['full', 'partial', 'none'];
+export const ERBBAURECHT: Erbbaurecht[] = ['yes', 'no', 'unknown'];
+export const OCCUPANCIES: Occupancy[] = ['selfUsed', 'rented'];
+
+/** Макс. длина свободного текста «другой район». */
+export const DISTRICT_OTHER_MAX = 80;
+
+/** Группы шага 4: порядок и применимость опций к типу объекта. */
+export type Applies = 'apartment' | 'house' | 'both';
+export const OPTION_APPLIES: Record<Option, Applies> = {
+  balcony: 'both', terrace: 'both', roofTerrace: 'both', loggia: 'apartment',
+  garden: 'house', wintergarten: 'house',
+  parquet: 'both', underfloorHeating: 'both', fireplace: 'both', airCon: 'both',
+  smartHome: 'both', shutters: 'both', tripleGlazing: 'both', alarm: 'both',
+  guestWc: 'both',
+  storage: 'both', atticConverted: 'house',
+  parkingSpace: 'both', garage: 'both', undergroundGarage: 'both', carport: 'both',
+  photovoltaic: 'house', solarThermal: 'house', insulation: 'house',
+  barrierFree: 'both', grannyFlat: 'house', saunaPool: 'house',
+  listed: 'both',
+};
+export const OPTION_GROUPS: { id: string; options: Option[] }[] = [
+  { id: 'outdoor', options: ['balcony', 'terrace', 'roofTerrace', 'loggia', 'garden', 'wintergarten'] },
+  {
+    id: 'equipment',
+    options: ['parquet', 'underfloorHeating', 'fireplace', 'airCon', 'smartHome', 'shutters',
+      'tripleGlazing', 'alarm'],
+  },
+  { id: 'bath', options: ['guestWc'] },
+  { id: 'cellar', options: ['storage', 'atticConverted'] },
+  { id: 'parking', options: ['parkingSpace', 'garage', 'undergroundGarage', 'carport'] },
+  { id: 'energy', options: ['photovoltaic', 'solarThermal', 'insulation'] },
+  { id: 'comfort', options: ['barrierFree', 'grannyFlat', 'saunaPool'] },
+  { id: 'legal', options: ['listed'] },
+];
+export const optionApplies = (o: Option, t: PropertyType) =>
+  OPTION_APPLIES[o] === 'both' || (OPTION_APPLIES[o] === 'house') === isHouse(t);
+
 /** Дома (всё, кроме квартиры): нужна площадь участка, доступен «сад». */
 export const isHouse = (t: PropertyType) => t !== 'apartment';
 
@@ -72,6 +136,7 @@ export const DISTRICT_FACTOR: Record<District, number> = {
   mauritz: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
   sentruperHoehe: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
   gremmendorf: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  other: 1.0, // по ТЗ: нейтральный коэффициент для «другой район / место» (не заглушка)
 };
 
 /** Поправка на год постройки: берётся первая строка, где год <= upToYear. */
@@ -115,12 +180,61 @@ export const HEATING_FACTOR: Record<Heating, number> = {
   unknown: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
 };
 
-/** Особенности (множитель, если выбрано). «Сад» — только для домов. */
-export const FEATURE_FACTOR: Record<Feature, number> = {
-  balcony: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
-  parking: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+/** Множитель за каждую выбранную опцию (заглушки, шаги ±1–4 %). TODO: проверить с Андреасом Тонном по реальным сделкам */
+export const OPTION_FACTOR: Record<Option, number> = {
+  balcony: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  terrace: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  roofTerrace: 1.04, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  loggia: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
   garden: 1.04, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  wintergarten: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  parquet: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  underfloorHeating: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  fireplace: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  airCon: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  smartHome: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  shutters: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  tripleGlazing: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  alarm: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  guestWc: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  storage: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  atticConverted: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  parkingSpace: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  garage: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  undergroundGarage: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  carport: 1.015, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  photovoltaic: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  solarThermal: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  insulation: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  barrierFree: 1.01, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  grannyFlat: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  saunaPool: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  listed: 0.97, // TODO: проверить с Андреасом Тонном по реальным сделкам (Denkmalschutz)
 };
+
+export const KITCHEN_FACTOR: Record<Kitchen, number> = {
+  fitted: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  none: 0.98, // TODO: проверить с Андреасом Тонном по реальным сделкам
+};
+/** Количество ванных: шаги относительно одной ванной. */
+export const BATHROOM_FACTOR: Record<Bathrooms, number> = {
+  1: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  2: 1.02, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  3: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  4: 1.04, // TODO: проверить с Андреасом Тонном по реальным сделкам
+};
+export const CELLAR_FACTOR: Record<Cellar, number> = {
+  full: 1.03, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  partial: 1.015, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  none: 0.97, // TODO: проверить с Андреасом Тонном по реальным сделкам
+};
+export const OCCUPANCY_FACTOR: Record<Occupancy, number> = {
+  selfUsed: 1.0, // TODO: проверить с Андреасом Тонном по реальным сделкам
+  rented: 0.96, // TODO: проверить с Андреасом Тонном по реальным сделкам
+};
+
+/** Потолок суммарной поправки за все опции (множитель). TODO: проверить с Андреасом Тонном по реальным сделкам */
+export const OPTIONS_TOTAL_LIMITS = { min: 0.85, max: 1.15 };
 
 /** Квартира: этаж и лифт. */
 export const APARTMENT_FLOOR = {

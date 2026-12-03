@@ -1,11 +1,12 @@
 /**
  * Чистая функция расчёта (без UI, без побочных эффектов, ничего не сохраняет и не логирует).
  * Формула: цена за м² (тип × район) × площадь × год × состояние × энергокласс × отопление
- *          × особенности (балкон/парковка/сад, этаж/лифт, участок) → диапазон ±RANGE_PERCENT.
+ *          × опции (суммарно ограничены потолком) × этаж/лифт или участок → диапазон ±RANGE_PERCENT.
  */
 import * as cfg from './config.ts';
 import type {
-  Condition, District, EnergyClass, Feature, Heating, PropertyType,
+  Bathrooms, Cellar, Condition, District, EnergyClass, Erbbaurecht, Heating, Kitchen,
+  Occupancy, Option, PropertyType,
 } from './config.ts';
 
 export interface CalcInput {
@@ -20,7 +21,15 @@ export interface CalcInput {
   condition: Condition;
   energy: EnergyClass;
   heating: Heating;
-  features: Feature[];
+  /** Необязательные опции-галочки; неприменимые к типу объекта игнорируются. */
+  options: Option[];
+  kitchen?: Kitchen;
+  bathrooms?: Bathrooms;
+  cellar?: Cellar;
+  erbbaurecht?: Erbbaurecht;
+  occupancy?: Occupancy;
+  /** Свободный текст при district = 'other' (только для заявки, на расчёт не влияет). */
+  districtOther?: string;
 }
 
 export type CalcErrorCode =
@@ -33,6 +42,11 @@ export interface CalcResult {
   value: number; // расчётное значение до округления диапазона (без округления)
   min: number; // нижняя граница, кратна ROUND_TO_EUR
   max: number;
+  /** Поправка за опции после потолка и до него (для тестов и прозрачности). */
+  optionsFactor: number;
+  optionsFactorRaw: number;
+  /** Erbbaurecht = да: калькулятор не применим, нужна индивидуальная оценка. */
+  notApplicable: boolean;
 }
 
 export type CalcOutcome =
@@ -76,20 +90,33 @@ const floorFactor = (floor: number, lift: boolean) => {
   return lift ? f.upperWithLift : f.upperNoLift;
 };
 
+/** Поправка за опции: произведение применимых множителей, ограниченное отдельным потолком. */
+export const optionsAdjustment = (input: CalcInput) => {
+  let raw = 1;
+  for (const o of new Set(input.options)) {
+    if (cfg.optionApplies(o, input.type)) raw *= cfg.OPTION_FACTOR[o];
+  }
+  if (input.kitchen) raw *= cfg.KITCHEN_FACTOR[input.kitchen];
+  if (input.bathrooms) raw *= cfg.BATHROOM_FACTOR[input.bathrooms];
+  if (input.cellar) raw *= cfg.CELLAR_FACTOR[input.cellar];
+  if (input.occupancy) raw *= cfg.OCCUPANCY_FACTOR[input.occupancy];
+  const { min, max } = cfg.OPTIONS_TOTAL_LIMITS;
+  return { raw, clamped: Math.min(max, Math.max(min, raw)) };
+};
+
 export const calculate = (input: CalcInput, now = new Date().getFullYear()): CalcOutcome => {
   const errors = validateInput(input, now);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   const house = cfg.isHouse(input.type);
-  // «Сад» применим только к домам, остальные особенности — ко всем типам
-  const features = input.features.filter(f => house || f !== 'garden');
+  const opts = optionsAdjustment(input);
 
   let adjust =
     yearFactor(input.yearBuilt) *
     cfg.CONDITION_FACTOR[input.condition] *
     cfg.ENERGY_FACTOR[input.energy] *
-    cfg.HEATING_FACTOR[input.heating];
-  for (const f of new Set(features)) adjust *= cfg.FEATURE_FACTOR[f];
+    cfg.HEATING_FACTOR[input.heating] *
+    opts.clamped;
   adjust *= house ? plotFactor(input.plot!) : floorFactor(input.floor!, !!input.lift);
   adjust = Math.min(cfg.TOTAL_FACTOR_LIMITS.max, Math.max(cfg.TOTAL_FACTOR_LIMITS.min, adjust));
 
@@ -102,6 +129,9 @@ export const calculate = (input: CalcInput, now = new Date().getFullYear()): Cal
     ok: true,
     result: {
       value,
+      optionsFactor: opts.clamped,
+      optionsFactorRaw: opts.raw,
+      notApplicable: input.erbbaurecht === 'yes',
       min,
       max,
       pricePerSqm: roundTo(perSqm, cfg.ROUND_SQM_TO_EUR),

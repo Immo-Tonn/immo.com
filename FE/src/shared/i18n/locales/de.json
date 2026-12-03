@@ -551,8 +551,11 @@
         "angelmodde": "Angelmodde",
         "mauritz": "Mauritz",
         "sentruperHoehe": "Sentruper Höhe",
-        "gremmendorf": "Gremmendorf"
-      }
+        "gremmendorf": "Gremmendorf",
+        "other": "Anderer Stadtteil"
+      },
+      "otherLabel": "Welcher Stadtteil / Ort?",
+      "otherHint": "Optional, maximal 80 Zeichen."
     },
     "step3": {
       "heading": "Wie groß und wie alt ist die Immobilie?",
@@ -601,19 +604,86 @@
         "other": "Sonstige",
         "unknown": "Weiß ich nicht"
       },
-      "featuresLabel": "Besonderheiten (optional)",
-      "features": {
-        "balcony": "Balkon / Terrasse",
-        "parking": "Parkplatz / Garage",
-        "garden": "Garten"
+      "selectPlaceholder": "Bitte wählen",
+      "optionalHint": "Alle Angaben in den folgenden Gruppen sind optional.",
+      "clear": "Auswahl aufheben",
+      "groups": {
+        "outdoor": "Außenbereiche",
+        "equipment": "Boden und Ausstattung",
+        "bath": "Bäder",
+        "cellar": "Keller und Nebenräume",
+        "parking": "Parken",
+        "energy": "Energie",
+        "comfort": "Komfort",
+        "legal": "Rechtliches und Nutzung"
       },
-      "selectPlaceholder": "Bitte wählen"
+      "options": {
+        "balcony": "Balkon",
+        "terrace": "Terrasse",
+        "roofTerrace": "Dachterrasse",
+        "loggia": "Loggia",
+        "garden": "Garten",
+        "wintergarten": "Wintergarten",
+        "parquet": "Parkett / Holzfußboden",
+        "underfloorHeating": "Fußbodenheizung",
+        "fireplace": "Kamin / Kachelofen",
+        "airCon": "Klimaanlage",
+        "smartHome": "Smart Home",
+        "shutters": "Rollläden",
+        "tripleGlazing": "Dreifachverglasung",
+        "alarm": "Alarmanlage",
+        "guestWc": "Gäste-WC",
+        "storage": "Abstellraum",
+        "atticConverted": "Ausgebauter Dachboden",
+        "parkingSpace": "Stellplatz",
+        "garage": "Garage",
+        "undergroundGarage": "Tiefgarage",
+        "carport": "Carport",
+        "photovoltaic": "Photovoltaik",
+        "solarThermal": "Solarthermie",
+        "insulation": "Fassaden- / Dachdämmung",
+        "barrierFree": "Barrierefrei",
+        "grannyFlat": "Einliegerwohnung",
+        "saunaPool": "Sauna / Pool",
+        "listed": "Denkmalschutz"
+      },
+      "kitchenLabel": "Einbauküche",
+      "kitchens": {
+        "fitted": "Einbauküche vorhanden",
+        "none": "Küche nicht eingebaut"
+      },
+      "bathroomsLabel": "Anzahl Badezimmer",
+      "bathrooms": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4 und mehr"
+      },
+      "cellarLabel": "Keller",
+      "cellars": {
+        "full": "Vollkeller",
+        "partial": "Teilkeller",
+        "none": "Kein Keller"
+      },
+      "erbbauLabel": "Erbbaurecht",
+      "erbbau": {
+        "yes": "Ja",
+        "no": "Nein",
+        "unknown": "Weiß ich nicht"
+      },
+      "occupancyLabel": "Nutzung",
+      "occupancies": {
+        "selfUsed": "Selbstgenutzt oder leerstehend",
+        "rented": "Vermietet"
+      }
     },
     "result": {
       "title": "Ihre Preisorientierung",
       "range": "Voraussichtliche Preisspanne",
       "perSqm": "Preis pro m²",
-      "for": "Orientierungswert für: {{summary}}"
+      "for": "Orientierungswert für: {{summary}}",
+      "erbbauTitle": "Individuelle Bewertung erforderlich",
+      "erbbauText": "Bei einem Grundstück mit Erbbaurecht ist dieser Rechner nicht geeignet: Der Wert hängt stark von Restlaufzeit, Erbbauzins und Vertragsbedingungen ab. Wir nennen deshalb keine Preisspanne. Bitte fordern Sie eine individuelle Bewertung an."
     },
     "hinweis": {
       "title": "Wichtiger Hinweis",
