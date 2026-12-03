@@ -295,9 +295,7 @@
     "phonePlaceholder": "Telefon*",
     "phoneRequired": "Telefon ist erforderlich",
     "phoneInvalid": "Ungültige Telefonnummer",
-    "messagePlaceholder": "Nachricht",
-    "messageRequired": "Nachricht ist erforderlich",
-    "messageTooShort": "Nachricht ist zu kurz",
+    "messagePlaceholder": "Nachricht (optional)",
     "consentRequired": "Bitte stimmen Sie der Datenschutzerklärung zu.",
     "consentLabel": "Ja, ich habe die Datenschutzerklärung gelesen und bin damit einverstanden, dass meine Angaben zur Kontaktaufnahme und für Rückfragen elektronisch gespeichert und verarbeitet werden.",
     "captchaRequired": "Bitte bestätigen Sie das CAPTCHA.",
@@ -307,7 +305,12 @@
     "submitButton": "Absenden",
     "submitting": "Wird gesendet...",
     "sideHeading": "Schreiben Sie uns",
-    "phoneLabel": "Telefon"
+    "phoneLabel": "Telefon",
+    "messageCounter": "{{count}} / {{max}} Zeichen",
+    "errCaptchaMissing": "Bitte bestätigen Sie das CAPTCHA, bevor Sie absenden.",
+    "errCaptchaFailed": "Die CAPTCHA-Prüfung ist fehlgeschlagen. Bitte bestätigen Sie das CAPTCHA erneut.",
+    "errCaptchaUnavailable": "Die CAPTCHA-Prüfung ist derzeit nicht möglich. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "errTooMany": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut."
   },
   "heroValuation": {
     "eyebrow": "Immobilienbewertung mit Immo Tonn – Wir kennen den Wert Ihres Zuhauses",

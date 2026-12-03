@@ -1,13 +1,27 @@
 import { useForm } from 'react-hook-form';
 import ReCAPTCHA from 'react-google-recaptcha';
 import Input from '@shared/ui/Input/Input';
-import { ContactData, sendContactForm } from '../model/model';
+import { ContactData, ContactSendError, sendContactForm } from '../model/model';
 import { useEffect, useRef, useState } from 'react';
 import styles from './ContactForm.module.css';
 import { useNavigate } from '@shared/lib/localeRouter';
 import Button from '@shared/ui/Button/Button';
 import { fadeInOnScroll } from '@shared/anim/animations';
 import { useTranslation } from 'react-i18next';
+
+/** Лимит длины сообщения (совпадает с backend) и порог показа счётчика. */
+const MESSAGE_MAX = 5000;
+const MESSAGE_COUNTER_FROM = 4500;
+
+/** Текст ошибки по ответу backend: поле code, затем HTTP-статус; остальное — общая ошибка. */
+const sendErrorKey = (err: unknown) => {
+  const e = err instanceof ContactSendError ? err : null;
+  if (e?.code === 'captcha_missing') return 'contactForm.errCaptchaMissing';
+  if (e?.code === 'captcha_failed') return 'contactForm.errCaptchaFailed';
+  if (e?.code === 'captcha_unavailable') return 'contactForm.errCaptchaUnavailable';
+  if (e?.status === 429 || e?.code === 'rate_limited') return 'contactForm.errTooMany';
+  return 'contactForm.submitError';
+};
 
 interface ContactFormProps {
   /** 1 — форма главная на странице (/kontakt); 2 — форма внутри другой страницы */
@@ -39,7 +53,9 @@ const ContactForm = ({
     handleSubmit,
     formState: { errors },
     reset,
+    watch,
   } = useForm<ContactData>();
+  const messageLength = (watch('message') ?? '').length;
 
   const navigate = useNavigate();
   const recaptchaRef = useRef<ReCAPTCHA>(null);
@@ -81,7 +97,11 @@ const ContactForm = ({
       navigate('/kontakt/danke');
     } catch (err: any) {
       console.error('Fehler beim Absenden:', err);
-      setSubmitError(err.message || t('contactForm.submitError'));
+      setSubmitError(t(sendErrorKey(err)));
+      // токен reCAPTCHA одноразовый: после любой ошибки нужен новый, без перезагрузки страницы
+      recaptchaRef.current?.reset();
+      setCaptchaToken(null);
+      setCaptchaError(null);
     } finally {
       setIsSubmitting(false);
     }
@@ -170,16 +190,25 @@ const ContactForm = ({
               <Input
                 isTextarea
                 placeholder={t('contactForm.messagePlaceholder')}
-                {...register('message', {
-                  required: t('contactForm.messageRequired'),
-                  minLength: {
-                    value: 5,
-                    message: t('contactForm.messageTooShort'),
-                  },
-                })}
+                maxLength={MESSAGE_MAX}
+                aria-describedby={
+                  messageLength >= MESSAGE_COUNTER_FROM
+                    ? 'contact-message-count'
+                    : undefined
+                }
+                {...register('message')}
               />
-              {errors.message?.message && (
-                <span className={styles.error}>{errors.message.message}</span>
+              {messageLength >= MESSAGE_COUNTER_FROM && (
+                <span
+                  className={styles.counter}
+                  id="contact-message-count"
+                  aria-live="polite"
+                >
+                  {t('contactForm.messageCounter', {
+                    count: messageLength,
+                    max: MESSAGE_MAX,
+                  })}
+                </span>
               )}
             </div>
 
@@ -222,7 +251,11 @@ const ContactForm = ({
               )}
               {captchaError && <p className={styles.error}>{captchaError}</p>}
             </div>
-            {submitError && <p className={styles.error}>{submitError}</p>}
+            {submitError && (
+              <p className={styles.error} role="alert">
+                {submitError}
+              </p>
+            )}
 
             <Button
               className={styles.submitButton}
