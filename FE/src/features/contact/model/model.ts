@@ -10,7 +10,7 @@ export type ContactData = {
 
 export type ContactFormPayload = {
   name: string;
-  phone: string;
+  phone?: string;
   email: string;
   message: string;
   recaptchaToken: string;

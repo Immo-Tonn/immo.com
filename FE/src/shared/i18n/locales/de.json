@@ -61,7 +61,12 @@
       "kontakt": "Kontakt",
       "verkaufssupport": "Verkaufssupport",
       "rechtUndRat": "Recht & Rat",
-      "tippgeber": "Tippgeber-Programm"
+      "tippgeber": "Tippgeber-Programm",
+      "preisorientierung": "Preisorientierung"
+    },
+    "preisorientierung": {
+      "title": "Preisorientierung für Ihre Immobilie in Münster | Immo Tonn",
+      "description": "Unverbindliche Preisorientierung für Wohnung oder Haus in Münster in fünf Schritten – eine überschlägige Spanne, kein Gutachten."
     }
   },
   "nav": {
@@ -69,7 +74,8 @@
     "valuation": "Wertermittlung",
     "realEstate": "Immobilien",
     "financing": "Finanzierung",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "calculator": "Immobilienbewertung"
   },
   "header": {
     "tippgeber": "Tipp geben · bis zu 5.000 €",
@@ -84,7 +90,8 @@
     "privacyPolicy": "Datenschutz",
     "cancellationPolicy": "Widerrufsrecht",
     "tippgeber": "Tippgeber-Programm",
-    "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}"
+    "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}",
+    "calculator": "Wertrechner"
   },
   "tippgeberPromo": {
     "line1": "Ihr Tipp.",
@@ -310,7 +317,9 @@
     "errCaptchaMissing": "Bitte bestätigen Sie das CAPTCHA, bevor Sie absenden.",
     "errCaptchaFailed": "Die CAPTCHA-Prüfung ist fehlgeschlagen. Bitte bestätigen Sie das CAPTCHA erneut.",
     "errCaptchaUnavailable": "Die CAPTCHA-Prüfung ist derzeit nicht möglich. Bitte versuchen Sie es in einigen Minuten erneut.",
-    "errTooMany": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut."
+    "errTooMany": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "calcHintLead": "Noch unsicher?",
+    "calcHintLink": "Berechnen Sie zuerst den Wert"
   },
   "heroValuation": {
     "eyebrow": "Immobilienbewertung mit Immo Tonn – Wir kennen den Wert Ihres Zuhauses",
@@ -503,6 +512,268 @@
     "text": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "retry": "Seite neu laden"
   },
+  "valueCalculator": {
+    "title": "Preisorientierung für Ihre Immobilie in Münster",
+    "intro": "Beantworten Sie fünf kurze Fragen und erhalten Sie eine überschlägige Preisspanne für Ihre Wohnung oder Ihr Haus. Kontaktdaten sind dafür nicht nötig.",
+    "introNote": "Unverbindliche Orientierung – kein Gutachten und keine individuelle Bewertung.",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "progress": "Fortschritt",
+    "stepNames": {
+      "type": "Objektart",
+      "district": "Stadtteil",
+      "details": "Eckdaten",
+      "equipment": "Zustand",
+      "result": "Ergebnis",
+      "land": "Grundstück",
+      "garage": "Garage / Stellplatz",
+      "commercial": "Anfrage"
+    },
+    "back": "Zurück",
+    "next": "Weiter",
+    "showResult": "Preisorientierung anzeigen",
+    "restart": "Neu berechnen",
+    "editInput": "Angaben ändern",
+    "errorsHint": "Bitte prüfen Sie die markierten Felder.",
+    "optionRequired": "Bitte treffen Sie eine Auswahl.",
+    "step1": {
+      "heading": "Um welche Art von Immobilie handelt es sich?",
+      "types": {
+        "apartment": "Wohnung",
+        "house": "Einfamilienhaus",
+        "doubleHouse": "Doppelhaushälfte",
+        "rowHouse": "Reihenhaus",
+        "multiFamily": "Mehrfamilienhaus",
+        "land": "Grundstück (Baugrundstück)",
+        "garage": "Garage / Stellplatz",
+        "commercial": "Gewerbe / Sonstiges"
+      }
+    },
+    "step2": {
+      "heading": "In welchem Stadtteil von Münster liegt die Immobilie?",
+      "districts": {
+        "mitte": "Mitte",
+        "hiltrup": "Hiltrup",
+        "roxel": "Roxel",
+        "wolbeck": "Wolbeck",
+        "nienberge": "Nienberge",
+        "gievenbeck": "Gievenbeck",
+        "kinderhaus": "Kinderhaus",
+        "coerde": "Coerde",
+        "angelmodde": "Angelmodde",
+        "mauritz": "Mauritz",
+        "sentruperHoehe": "Sentruper Höhe",
+        "gremmendorf": "Gremmendorf",
+        "other": "Anderer Stadtteil"
+      },
+      "otherLabel": "Welcher Stadtteil / Ort?",
+      "otherHint": "Optional, maximal 80 Zeichen."
+    },
+    "step3": {
+      "heading": "Wie groß und wie alt ist die Immobilie?",
+      "area": "Wohnfläche (m²)",
+      "rooms": "Zimmer",
+      "year": "Baujahr",
+      "plot": "Grundstücksfläche (m²)",
+      "floor": "Etage (0 = Erdgeschoss)",
+      "lift": "Aufzug vorhanden",
+      "errArea": "Bitte geben Sie eine Wohnfläche zwischen {{min}} und {{max}} m² ein.",
+      "errRooms": "Bitte geben Sie eine ganze Zahl zwischen {{min}} und {{max}} ein.",
+      "errYear": "Bitte geben Sie ein Baujahr zwischen {{min}} und {{max}} ein.",
+      "errPlot": "Bitte geben Sie eine Grundstücksfläche zwischen {{min}} und {{max}} m² ein.",
+      "errFloor": "Bitte geben Sie eine Etage zwischen {{min}} und {{max}} ein."
+    },
+    "step4": {
+      "heading": "Zustand und Ausstattung",
+      "conditionLabel": "Zustand",
+      "conditions": {
+        "new": "Neu / neuwertig",
+        "wellKept": "Gepflegt",
+        "needsModernisation": "Modernisierungsbedürftig",
+        "needsRenovation": "Renovierungsbedürftig"
+      },
+      "energyLabel": "Energieeffizienzklasse",
+      "energy": {
+        "aPlus": "A+",
+        "a": "A",
+        "b": "B",
+        "c": "C",
+        "d": "D",
+        "e": "E",
+        "f": "F",
+        "g": "G",
+        "h": "H",
+        "unknown": "Weiß ich nicht"
+      },
+      "heatingLabel": "Heizungsart",
+      "heatings": {
+        "heatPump": "Wärmepumpe",
+        "district": "Fernwärme",
+        "gas": "Gas",
+        "oil": "Öl",
+        "pellets": "Pellets / Holz",
+        "electric": "Elektro / Nachtspeicher",
+        "other": "Sonstige",
+        "unknown": "Weiß ich nicht"
+      },
+      "selectPlaceholder": "Bitte wählen",
+      "optionalHint": "Alle Angaben in den folgenden Gruppen sind optional.",
+      "clear": "Auswahl aufheben",
+      "groups": {
+        "outdoor": "Außenbereiche",
+        "equipment": "Ausstattung",
+        "bath": "Bäder",
+        "cellar": "Keller und Nebenräume",
+        "parking": "Parken",
+        "energy": "Energie",
+        "comfort": "Komfort",
+        "legal": "Rechtliches und Nutzung"
+      },
+      "options": {
+        "balcony": "Balkon",
+        "terrace": "Terrasse",
+        "roofTerrace": "Dachterrasse",
+        "loggia": "Loggia",
+        "garden": "Garten",
+        "wintergarten": "Wintergarten",
+        "parquet": "Parkett / Holzfußboden",
+        "underfloorHeating": "Fußbodenheizung",
+        "fireplace": "Kamin / Kachelofen",
+        "airCon": "Klimaanlage",
+        "smartHome": "Smart Home",
+        "shutters": "Rollläden",
+        "tripleGlazing": "Dreifachverglasung",
+        "alarm": "Alarmanlage",
+        "guestWc": "Gäste-WC",
+        "storage": "Abstellraum",
+        "atticConverted": "Ausgebauter Dachboden",
+        "photovoltaic": "Photovoltaik",
+        "solarThermal": "Solarthermie",
+        "insulation": "Fassaden- / Dachdämmung",
+        "barrierFree": "Barrierefrei",
+        "grannyFlat": "Einliegerwohnung",
+        "saunaPool": "Sauna / Pool",
+        "listed": "Denkmalschutz"
+      },
+      "kitchenLabel": "Einbauküche",
+      "kitchens": {
+        "fitted": "Einbauküche vorhanden",
+        "none": "Küche nicht eingebaut"
+      },
+      "bathroomsLabel": "Anzahl Badezimmer",
+      "bathrooms": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4 und mehr"
+      },
+      "cellarLabel": "Keller",
+      "cellars": {
+        "full": "Vollkeller",
+        "partial": "Teilkeller",
+        "none": "Kein Keller"
+      },
+      "erbbauLabel": "Erbbaurecht",
+      "erbbau": {
+        "yes": "Ja",
+        "no": "Nein",
+        "unknown": "Weiß ich nicht"
+      },
+      "occupancyLabel": "Nutzung",
+      "occupancies": {
+        "selfUsed": "Selbstgenutzt oder leerstehend",
+        "rented": "Vermietet"
+      },
+      "parkingKinds": {
+        "parkingSpace": "Stellplatz",
+        "garage": "Garage",
+        "undergroundGarage": "Tiefgarage",
+        "carport": "Carport"
+      },
+      "countLabel": "Anzahl"
+    },
+    "result": {
+      "title": "Ihre Preisorientierung",
+      "range": "Voraussichtliche Preisspanne",
+      "perSqm": "Preis pro m²",
+      "for": "Orientierungswert für: {{summary}}",
+      "erbbauTitle": "Individuelle Bewertung erforderlich",
+      "erbbauText": "Bei einem Grundstück mit Erbbaurecht ist dieser Rechner nicht geeignet: Der Wert hängt stark von Restlaufzeit, Erbbauzins und Vertragsbedingungen ab. Wir nennen deshalb keine Preisspanne. Bitte fordern Sie eine individuelle Bewertung an.",
+      "consultationTitle": "Beratung erforderlich",
+      "consultationText": "Für Doppelgarage und Carport nennen wir keinen Rechnerpreis: Der Wert hängt stark von Lage und Ausführung ab. Bitte fragen Sie eine Beratung an.",
+      "consultationNote": "Garage ohne Rechnerpreis (z. B. Carport): Beratung",
+      "estimate": "Orientierungspreis",
+      "from": "von",
+      "to": "bis",
+      "approx": "ca."
+    },
+    "hinweis": {
+      "title": "Wichtiger Hinweis",
+      "p1": "Diese Berechnung ist eine unverbindliche, überschlägige Orientierung und kein Verkehrswertgutachten im Sinne von § 194 BauGB / ImmoWertV. Sie ersetzt keine individuelle Bewertung durch einen Sachverständigen oder Makler.",
+      "p2": "Grundlage sind Durchschnittswerte des Gutachterausschusses für Grundstückswerte in der Stadt Münster (Grundstücksmarktbericht 2026, Berichtsjahr 2025, Quelle: BORIS.NRW, Datenlizenz Deutschland – Zero – Version 2.0). Datenstand: {{stand}}.",
+      "p3": "Der tatsächliche Wert kann je nach Lage, Zustand, Ausstattung, Grundriss, Rechten und Lasten sowie der aktuellen Marktentwicklung deutlich abweichen. Die angegebene Spanne (rund {{low}} % unter bis {{high}} % über dem Orientierungspreis) ist keine Garantie; Abweichungen darüber hinaus sind möglich.",
+      "p4": "Für die Richtigkeit, Vollständigkeit und Aktualität der Angaben und Ergebnisse übernehmen wir keine Gewähr und keine Haftung, soweit gesetzlich zulässig. Das Ergebnis stellt weder ein Angebot noch eine Anlage-, Steuer- oder Rechtsberatung dar.",
+      "p5": "Ihre Eingaben im Rechner werden nicht gespeichert. Nur wenn Sie eine genaue Bewertung anfragen, werden Ihre Angaben und Kontaktdaten zur Bearbeitung der Anfrage übermittelt (siehe <privacy>Datenschutzerklärung</privacy>)."
+    },
+    "lead": {
+      "title": "Genaue Bewertung anfragen",
+      "intro": "Möchten Sie es genauer wissen? Andreas Tonn meldet sich bei Ihnen und bespricht eine individuelle Bewertung Ihrer Immobilie.",
+      "name": "Name*",
+      "email": "E-Mail*",
+      "phone": "Telefon (optional)",
+      "nameRequired": "Name ist erforderlich",
+      "emailRequired": "E-Mail ist erforderlich",
+      "emailInvalid": "Ungültige E-Mail-Adresse",
+      "phoneInvalid": "Ungültige Telefonnummer",
+      "consent": "Ja, ich bin damit einverstanden, dass meine Angaben aus dem Rechner, das berechnete Ergebnis und meine Kontaktdaten zur Bearbeitung meiner Anfrage verarbeitet und an Immo Tonn übermittelt werden. Es gilt die <privacy>Datenschutzerklärung</privacy>.",
+      "consentNote": "Die Einwilligung ist freiwillig und kann jederzeit mit Wirkung für die Zukunft widerrufen werden. Ohne Einwilligung können wir die Anfrage nicht bearbeiten; die Preisorientierung nutzen Sie weiterhin ohne Kontaktdaten.",
+      "consentRequired": "Bitte stimmen Sie der Verarbeitung Ihrer Daten zu.",
+      "captchaRequired": "Bitte bestätigen Sie das CAPTCHA.",
+      "captchaExpired": "CAPTCHA ist abgelaufen, bitte erneut bestätigen.",
+      "captchaNotConfigured": "reCAPTCHA ist nicht konfiguriert.",
+      "submit": "Genaue Bewertung anfragen",
+      "submitting": "Wird gesendet...",
+      "submitError": "Fehler beim Versenden. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
+      "successTitle": "Vielen Dank für Ihre Anfrage!",
+      "successText": "Ihre Angaben sind bei uns eingegangen. Wir melden uns zeitnah bei Ihnen."
+    },
+    "landStep": {
+      "heading": "Angaben zum Grundstück",
+      "servicingLabel": "Erschließung",
+      "servicings": {
+        "full": "Voll erschlossen",
+        "partial": "Teilweise erschlossen",
+        "none": "Nicht erschlossen"
+      },
+      "note": "Berechnet wird ein unbebautes Baugrundstück."
+    },
+    "garageStep": {
+      "heading": "Garage oder Stellplatz",
+      "typeLabel": "Art",
+      "types": {
+        "single": "Einzelgarage",
+        "double": "Doppelgarage",
+        "underground": "Tiefgaragenstellplatz",
+        "space": "Stellplatz",
+        "carport": "Carport"
+      },
+      "countLabel": "Anzahl"
+    },
+    "commercial": {
+      "heading": "Für diese Objektart erstellen wir eine individuelle Einschätzung",
+      "text": "Gewerbeimmobilien, Ferienobjekte und Sonderfälle lassen sich nicht seriös per Rechner einordnen. Beschreiben Sie Ihr Objekt kurz – Andreas Tonn meldet sich persönlich bei Ihnen.",
+      "typeLabel": "Art der Immobilie",
+      "types": {
+        "office": "Büro",
+        "shop": "Laden / Ladenlokal",
+        "holiday": "Ferienimmobilie",
+        "warehouse": "Lager / Halle",
+        "gastro": "Gastronomie",
+        "other": "Sonstiges"
+      },
+      "descLabel": "Kurzbeschreibung (optional)",
+      "descHint": "Maximal {{max}} Zeichen. Bitte keine Zeilenumbrüche."
+    }
+  },
   "salesPage": {
     "intro": "Sie möchten Ihre Wohnung oder Ihr Haus in Münster oder im Münsterland verkaufen? Wir beginnen mit einer kostenlosen Immobilienbewertung und begleiten Sie persönlich bis zur Übergabe.",
     "steps": {
@@ -610,6 +881,23 @@
       "sales": "Immobilie verkaufen in Münster",
       "calculator": "Finanzierungsrechner",
       "contact": "Kontakt"
+    }
+  },
+  "calcPromo": {
+    "wertermittlung": {
+      "title": "Schnelle Online-Schätzung",
+      "text": "Eine erste, unverbindliche Orientierung zum Preis Ihrer Immobilie in etwa 2 Minuten. Die genaue Bewertung erstellt Andreas Tonn persönlich.",
+      "cta": "Immobilie online schätzen"
+    },
+    "immobilien": {
+      "title": "Was ist Ihre Immobilie wert?",
+      "text": "Erhalten Sie in etwa 2 Minuten eine erste Preisorientierung – kostenlos und ohne Angabe von Kontaktdaten.",
+      "cta": "Wert berechnen"
+    },
+    "object": {
+      "title": "Eigene Immobilie bewerten",
+      "text": "Wie viel ist Ihre eigene Immobilie wert? Eine erste Orientierung erhalten Sie in etwa 2 Minuten.",
+      "cta": "Zum Bewertungsrechner"
     }
   }
 }

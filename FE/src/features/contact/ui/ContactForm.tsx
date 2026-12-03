@@ -4,7 +4,8 @@ import Input from '@shared/ui/Input/Input';
 import { ContactData, ContactSendError, sendContactForm } from '../model/model';
 import { useEffect, useRef, useState } from 'react';
 import styles from './ContactForm.module.css';
-import { useNavigate } from '@shared/lib/localeRouter';
+import { Link, useNavigate } from '@shared/lib/localeRouter';
+import { calculatorPath } from '@features/valueCalculator/model/source';
 import Button from '@shared/ui/Button/Button';
 import { fadeInOnScroll } from '@shared/anim/animations';
 import { useTranslation } from 'react-i18next';
@@ -116,6 +117,15 @@ const ContactForm = ({
     >
       <div className={styles.container}>
         <Heading className={styles.heading}>{t('contactForm.heading')}</Heading>
+
+        {leadLocation === 'kontakt' && (
+          <p className={styles.calcHint}>
+            {t('contactForm.calcHintLead')}{' '}
+            <Link to={calculatorPath('kontakt')} className={styles.calcHintLink}>
+              {t('contactForm.calcHintLink')}
+            </Link>
+          </p>
+        )}
 
         <div className={styles.layout}>
           <form

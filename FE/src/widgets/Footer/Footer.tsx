@@ -1,6 +1,7 @@
 import { Link } from '@shared/lib/localeRouter';
 import { useTranslation } from 'react-i18next';
 import styles from './Footer.module.css';
+import { calculatorPath } from '@features/valueCalculator/model/source';
 import logo from '@shared/assets/about-us/logo-white.svg';
 import instagram from '@shared/assets/footer/instagram.svg';
 import linkedIn from '@shared/assets/footer/linkedin.svg';
@@ -26,6 +27,9 @@ const Footer = () => {
             </li>
             <li>
               <Link to="/tippgeber">{t('footer.tippgeber')}</Link>
+            </li>
+            <li>
+              <Link to={calculatorPath('footer')}>{t('footer.calculator')}</Link>
             </li>
           </ul>
         </div>

@@ -715,3 +715,20 @@ a.langOption {
     font-size: 15px;
   }
 }
+
+/* Шесть пунктов меню (добавлен «Immobilienbewertung»): чуть плотнее, чтобы меню не заходило
+   на блок «Anrufen». Русские подписи длиннее — для них шрифт и промежутки ещё меньше. */
+@media (min-width: 1201px) {
+  .nav {
+    gap: clamp(10px, 0.8vw, 16px);
+  }
+  .nav a {
+    font-size: clamp(15px, 1.1vw, 16px);
+  }
+  :lang(ru) .nav {
+    gap: clamp(8px, 0.6vw, 12px);
+  }
+  :lang(ru) .nav a {
+    font-size: clamp(14px, 1vw, 15px);
+  }
+}
