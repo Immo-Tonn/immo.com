@@ -16,6 +16,7 @@ import { sanitizeDistrictOther } from '../model/leadMessage';
 import { calculate, validateInput } from '../model/calculate';
 import type { CalcInput, CalcErrorCode } from '../model/calculate';
 import { trackCalculator } from '../model/analytics';
+import { parseCalculatorSource } from '../model/source';
 import LeadForm from './LeadForm';
 import styles from './ValueCalculator.module.css';
 
@@ -221,7 +222,8 @@ const ValueCalculator = () => {
   const markStarted = () => {
     if (started.current) return;
     started.current = true;
-    trackCalculator({ name: 'calculator_start' });
+    // метка ?from= (белый список) — только в GA4, в заявку не попадает
+    trackCalculator({ name: 'calculator_start', source: parseCalculatorSource(window.location.search) });
   };
 
   const goNext = (e: FormEvent) => {

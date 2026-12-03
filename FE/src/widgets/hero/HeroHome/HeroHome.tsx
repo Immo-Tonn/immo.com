@@ -1,5 +1,6 @@
 import styles from './HeroHome.module.css';
 import { Link } from '@shared/lib/localeRouter';
+import { calculatorPath } from '@features/valueCalculator/model/source';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import heroImage from '@shared/assets/hero-home/hero-home-3.webp';
@@ -60,7 +61,7 @@ const HeroHome = () => {
 
         <div className={styles.actions}>
           <Link
-            to="/wertermittlung"
+            to={calculatorPath('hero')}
             className={`${styles.cta} ${styles.ctaPrimary}`}
           >
             {t('heroHome.ctaValuation')}

@@ -18,6 +18,7 @@ import { dispatchLogoutEvent } from '@features/utils/authEvent';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
 import { readinessKey } from '../../seo/meta';
+import { calculatorPath } from '@features/valueCalculator/model/source';
 
 interface NavLink {
   label: string;
@@ -88,6 +89,7 @@ const Header = () => {
   const navLinks: NavLink[] = [
     { label: t('nav.home'), path: '/' },
     { label: t('nav.valuation'), path: '/wertermittlung' },
+    { label: t('nav.calculator'), path: calculatorPath('nav') },
     { label: t('nav.realEstate'), path: '/immobilien' },
     { label: t('nav.financing'), path: '/finanzierung' },
     { label: t('nav.contact'), path: '/kontakt' },

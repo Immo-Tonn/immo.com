@@ -74,7 +74,8 @@
     "valuation": "Wertermittlung",
     "realEstate": "Immobilien",
     "financing": "Finanzierung",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "calculator": "Immobilienbewertung"
   },
   "header": {
     "tippgeber": "Tipp geben · bis zu 5.000 €",
@@ -89,7 +90,8 @@
     "privacyPolicy": "Datenschutz",
     "cancellationPolicy": "Widerrufsrecht",
     "tippgeber": "Tippgeber-Programm",
-    "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}"
+    "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}",
+    "calculator": "Wertrechner"
   },
   "tippgeberPromo": {
     "line1": "Ihr Tipp.",
@@ -315,7 +317,9 @@
     "errCaptchaMissing": "Bitte bestätigen Sie das CAPTCHA, bevor Sie absenden.",
     "errCaptchaFailed": "Die CAPTCHA-Prüfung ist fehlgeschlagen. Bitte bestätigen Sie das CAPTCHA erneut.",
     "errCaptchaUnavailable": "Die CAPTCHA-Prüfung ist derzeit nicht möglich. Bitte versuchen Sie es in einigen Minuten erneut.",
-    "errTooMany": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut."
+    "errTooMany": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "calcHintLead": "Noch unsicher?",
+    "calcHintLink": "Berechnen Sie zuerst den Wert"
   },
   "heroValuation": {
     "eyebrow": "Immobilienbewertung mit Immo Tonn – Wir kennen den Wert Ihres Zuhauses",
@@ -877,6 +881,23 @@
       "sales": "Immobilie verkaufen in Münster",
       "calculator": "Finanzierungsrechner",
       "contact": "Kontakt"
+    }
+  },
+  "calcPromo": {
+    "wertermittlung": {
+      "title": "Schnelle Online-Schätzung",
+      "text": "Eine erste, unverbindliche Orientierung zum Preis Ihrer Immobilie in etwa 2 Minuten. Die genaue Bewertung erstellt Andreas Tonn persönlich.",
+      "cta": "Immobilie online schätzen"
+    },
+    "immobilien": {
+      "title": "Was ist Ihre Immobilie wert?",
+      "text": "Erhalten Sie in etwa 2 Minuten eine erste Preisorientierung – kostenlos und ohne Angabe von Kontaktdaten.",
+      "cta": "Wert berechnen"
+    },
+    "object": {
+      "title": "Eigene Immobilie bewerten",
+      "text": "Wie viel ist Ihre eigene Immobilie wert? Eine erste Orientierung erhalten Sie in etwa 2 Minuten.",
+      "cta": "Zum Bewertungsrechner"
     }
   }
 }

@@ -5,7 +5,7 @@
  * Передаём только название события и номер шага — без введённых значений и персональных данных.
  */
 type CalculatorEvent =
-  | { name: 'calculator_start' }
+  | { name: 'calculator_start'; source?: string }
   | { name: 'calculator_step'; step: number }
   | { name: 'calculator_result_view' }
   | { name: 'calculator_lead_submit' };
@@ -13,5 +13,8 @@ type CalculatorEvent =
 export const trackCalculator = (e: CalculatorEvent) => {
   const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
   if (typeof gtag !== 'function') return;
-  gtag('event', e.name, e.name === 'calculator_step' ? { step_number: e.step } : {});
+  if (e.name === 'calculator_step') gtag('event', e.name, { step_number: e.step });
+  else if (e.name === 'calculator_start')
+    gtag('event', e.name, e.source ? { calculator_source: e.source } : {});
+  else gtag('event', e.name, {});
 };
