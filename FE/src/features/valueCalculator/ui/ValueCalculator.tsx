@@ -423,26 +423,20 @@ const ValueCalculator = () => {
         {(opts.length > 0 || liftTile) && checkList(opts, liftTile)}
         {id === 'parking' &&
           PARKING_KINDS.map(k => (
-            <fieldset key={k} className={styles.sub}>
-              <legend className={styles.subLegend}>
+            <div key={k} className={styles.field}>
+              <label htmlFor={`parking-${k}`}>
                 {t(`valueCalculator.step4.parkingKinds.${k}`)}
                 <span className={styles.segCaption}> · {t('valueCalculator.step4.countLabel')}</span>
-              </legend>
-              <div
-                className={styles.segmented}
-                style={{ gridTemplateColumns: `repeat(${PARKING_MAX_COUNT + 1}, minmax(0, 1fr))` }}
+              </label>
+              <select
+                id={`parking-${k}`} value={draft.parking[k]}
+                onChange={e => set('parking', { ...draft.parking, [k]: Number(e.target.value) })}
               >
                 {Array.from({ length: PARKING_MAX_COUNT + 1 }, (_, n) => (
-                  <label key={n} className={styles.segOption}>
-                    <input
-                      type="radio" name={`parking-${k}`} value={n} checked={draft.parking[k] === n}
-                      onChange={() => set('parking', { ...draft.parking, [k]: n })}
-                    />
-                    <span>{n}</span>
-                  </label>
+                  <option key={n} value={n}>{n}</option>
                 ))}
-              </div>
-            </fieldset>
+              </select>
+            </div>
           ))}
         {id === 'equipment' &&
           optionalRadio('kitchen', t('valueCalculator.step4.kitchenLabel'), KITCHENS,
