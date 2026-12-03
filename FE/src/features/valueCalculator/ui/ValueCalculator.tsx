@@ -423,7 +423,7 @@ const ValueCalculator = () => {
         {(opts.length > 0 || liftTile) && checkList(opts, liftTile)}
         {id === 'parking' &&
           PARKING_KINDS.map(k => (
-            <div key={k} className={styles.field}>
+            <div key={k} className={`${styles.field} ${styles.fieldHalf}`}>
               <label htmlFor={`parking-${k}`}>
                 {t(`valueCalculator.step4.parkingKinds.${k}`)}
                 <span className={styles.segCaption}> · {t('valueCalculator.step4.countLabel')}</span>
