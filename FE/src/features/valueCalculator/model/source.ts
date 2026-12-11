@@ -11,6 +11,7 @@ export const CALCULATOR_SOURCES = [
   'immobilien',
   'object',
   'kontakt',
+  'bewertung-muenster',
 ] as const;
 export type CalculatorSource = (typeof CALCULATOR_SOURCES)[number];
 

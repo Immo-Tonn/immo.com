@@ -10,7 +10,7 @@
     "format": "prettier --write ./src",
     "preview": "vite preview",
     "typecheck": "react-router typegen && tsc -b",
-    "test:calc": "node --experimental-strip-types --no-warnings --test src/features/valueCalculator/model/calculate.test.ts src/features/valueCalculator/model/phone.test.ts src/features/valueCalculator/model/source.test.ts"
+    "test:calc": "node --experimental-strip-types --no-warnings --test src/features/valueCalculator/model/calculate.test.ts src/features/valueCalculator/model/phone.test.ts src/features/valueCalculator/model/source.test.ts src/pages/ImmobilienbewertungMuenster/content.test.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
