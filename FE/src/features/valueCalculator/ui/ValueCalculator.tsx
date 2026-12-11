@@ -207,6 +207,14 @@ const ValueCalculator = () => {
     [stepKey, input],
   );
 
+  // события GA4, уже отправленные в этом прохождении; сбрасывается кнопкой «Заново»
+  const firedEvents = useRef(new Set<string>());
+  const once = (key: string, send: () => void) => {
+    if (firedEvents.current.has(key)) return;
+    firedEvents.current.add(key);
+    send();
+  };
+
   // фокус на заголовок нового шага (клавиатура и скринридеры) + показ верха мастера
   useEffect(() => {
     if (!mountedOnce.current) {
@@ -215,8 +223,19 @@ const ValueCalculator = () => {
     }
     headingRef.current?.focus({ preventScroll: true });
     rootRef.current?.scrollIntoView({ block: 'start' });
-    trackCalculator({ name: 'calculator_step', step });
-    if (stepKey === 'result') trackCalculator({ name: 'calculator_result_view' });
+    // каждое событие — один раз за прохождение (возврат назад и повторный показ не дублируют)
+    once(`step:${stepKey}`, () =>
+      trackCalculator({ name: 'calculator_step', step, stepName: stepKey }),
+    );
+    if (stepKey === 'result' || stepKey === 'commercial')
+      once('result', () =>
+        trackCalculator({
+          name: 'calculator_result_view',
+          propertyType: draft.type,
+          district: draft.district || undefined,
+          area: num(draft.area),
+        }),
+      );
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markStarted = () => {
@@ -242,6 +261,7 @@ const ValueCalculator = () => {
     setStep(s => Math.max(1, s - 1));
   };
   const restart = () => {
+    firedEvents.current.clear();
     setDraft(EMPTY);
     setShowErrors(false);
     setAnimate(true);

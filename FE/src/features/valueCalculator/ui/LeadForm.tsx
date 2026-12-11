@@ -97,7 +97,8 @@ const LeadForm = ({ input, result }: Props) => {
         ),
         recaptchaToken: captchaToken,
       });
-      trackCalculator({ name: 'calculator_lead_submit' });
+      // после успешного ответа API (не по клику); без персональных данных
+      trackCalculator({ name: 'generate_lead' });
       setSent(true);
     } catch {
       setSubmitError(t('valueCalculator.lead.submitError'));
