@@ -14,6 +14,7 @@ import '@shared/styles/global.css';
 import '@shared/i18n/i18n';
 import { siteStructuredData } from './seo/structuredData';
 import { langOf } from './seo/meta';
+import { INTERNAL_FLAG_SNIPPET, gaInitSnippet } from '@shared/lib/internalTraffic';
 
 const GA_ID = 'G-H21BY7YBZM';
 
@@ -56,6 +57,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
           />
         ))}
+        {/* ?internal=1 / ?internal=0 — флаг внутреннего трафика (ничего не отправляет) */}
+        <script dangerouslySetInnerHTML={{ __html: INTERNAL_FLAG_SNIPPET }} />
         <script
           type="text/plain"
           data-usercentrics="Google Analytics"
@@ -66,7 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           type="text/plain"
           data-usercentrics="Google Analytics"
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', '${GA_ID}');`,
+            __html: gaInitSnippet(GA_ID),
           }}
         />
       </head>
