@@ -80,8 +80,8 @@ const Footer = () => {
           >
             Sessendrupweg 54 <p>48161 Münster</p>
           </a>
-          <a href="mailto:tonn_andreas@web.de" className={styles.footerEmail}>
-            tonn_andreas@web.de
+          <a href="mailto:info@immo-tonn.com" className={styles.footerEmail}>
+            info@immo-tonn.com
           </a>
         </div>
       </div>
