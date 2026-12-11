@@ -286,7 +286,7 @@ const ContactForm = ({
               <span>48161 Münster</span>
               <span>
                 E-Mail:{' '}
-                <a href="mailto:tonn_andreas@web.de">tonn_andreas@web.de</a>
+                <a href="mailto:info@immo-tonn.com">info@immo-tonn.com</a>
               </span>
               <span>
                 {t('contactForm.phoneLabel')}:{' '}
