@@ -18,6 +18,7 @@ const PAGES = [
   '/privacypolicy',
   '/cancellationpolicy',
   '/tippgeber',
+  '/immobilienbewertung-muenster',
   '/kontakt/danke',
   '/immobilienbewertung-rechner', // Preview: noindex (readiness.json), в sitemap не входит
 ];

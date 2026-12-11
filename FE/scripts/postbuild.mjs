@@ -14,6 +14,7 @@ const PAGES = [
   '/', '/immobilien', '/wertermittlung', '/finanzierung', '/rechner',
   '/verkaufssupport', '/kontakt', '/recht-und-rat', '/objectstyling',
   '/legalnotice', '/privacypolicy', '/cancellationpolicy', '/tippgeber',
+  '/immobilienbewertung-muenster',
 ];
 // В sitemap и hreflang попадают только ГОТОВЫЕ языковые версии (src/seo/readiness.json)
 const readiness = JSON.parse(await readFile('src/seo/readiness.json', 'utf8'));

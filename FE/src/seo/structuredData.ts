@@ -60,3 +60,27 @@ export const siteStructuredData = [
 ] as const;
 
 export const ORGANIZATION_ID = 'https://immo-tonn.com/#organization';
+
+/** FAQPage: вопросы и ответы должны совпадать с видимым на странице текстом. */
+export const faqPageLd = (items: { question: string; answer: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map(i => ({
+    '@type': 'Question',
+    name: i.question,
+    acceptedAnswer: { '@type': 'Answer', text: i.answer },
+  })),
+});
+
+/** Service: исполнитель — существующая организация (RealEstateAgent), не дублируется. */
+export const serviceLd = (s: { url: string; name: string; description: string; serviceType: string }) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${s.url}#service`,
+  serviceType: s.serviceType,
+  name: s.name,
+  description: s.description,
+  provider: { '@id': ORGANIZATION_ID },
+  areaServed: { '@type': 'City', name: 'Münster' },
+  url: s.url,
+});

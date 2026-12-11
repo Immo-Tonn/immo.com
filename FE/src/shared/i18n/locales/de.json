@@ -62,11 +62,16 @@
       "verkaufssupport": "Verkaufssupport",
       "rechtUndRat": "Recht & Rat",
       "tippgeber": "Tippgeber-Programm",
-      "preisorientierung": "Preisorientierung"
+      "preisorientierung": "Preisorientierung",
+      "immobilienbewertungMuenster": "Immobilienbewertung Münster"
     },
     "preisorientierung": {
       "title": "Preisorientierung für Ihre Immobilie in Münster | Immo Tonn",
       "description": "Unverbindliche Preisorientierung für Wohnung oder Haus in Münster in fünf Schritten – eine überschlägige Spanne, kein Gutachten."
+    },
+    "immobilienbewertungMuenster": {
+      "title": "Immobilienbewertung Münster | Immo Tonn",
+      "description": "Was ist Ihr Haus, Ihre Wohnung oder Ihr Grundstück in Münster wert? Kostenloser Online-Rechner und persönliche Marktwerteinschätzung vom Makler vor Ort."
     }
   },
   "nav": {
@@ -91,7 +96,8 @@
     "cancellationPolicy": "Widerrufsrecht",
     "tippgeber": "Tippgeber-Programm",
     "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}",
-    "calculator": "Wertrechner"
+    "calculator": "Wertrechner",
+    "valuationMuenster": "Immobilienbewertung Münster"
   },
   "tippgeberPromo": {
     "line1": "Ihr Tipp.",
@@ -880,7 +886,8 @@
     "links": {
       "sales": "Immobilie verkaufen in Münster",
       "calculator": "Finanzierungsrechner",
-      "contact": "Kontakt"
+      "contact": "Kontakt",
+      "guide": "Immobilienbewertung in Münster: Verfahren und Ablauf"
     }
   },
   "calcPromo": {
