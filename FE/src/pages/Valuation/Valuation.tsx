@@ -11,11 +11,14 @@ import {
 } from '@widgets/PageSections/PageSections';
 import { useTranslation } from 'react-i18next';
 import { ORGANIZATION_ID } from '../../seo/structuredData';
+import { readyLangs, toLang } from '../../seo/meta';
 import { withPageShell } from '@shared/ui/PageShell/PageShell';
 
 const Valuation = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.split('-')[0];
+  // ссылка на страницу, которая есть только на готовых языках (сейчас — немецкий)
+  const hasMuensterGuide = readyLangs('/immobilienbewertung-muenster').includes(toLang(lang));
   const url = `https://immo-tonn.com${lang === 'en' || lang === 'ru' ? `/${lang}` : ''}/wertermittlung`;
   // Разметка совпадает с видимым содержимым и языком страницы
   const valuationSchema = {
@@ -55,6 +58,9 @@ const Valuation = () => {
         button={t('valuationPage.cta.button')}
         note={t('valuationPage.cta.note')}
         links={[
+          ...(hasMuensterGuide
+            ? [{ to: '/immobilienbewertung-muenster', label: t('valuationPage.links.guide') }]
+            : []),
           { to: '/verkaufssupport', label: t('valuationPage.links.sales') },
           { to: '/rechner', label: t('valuationPage.links.calculator') },
           { to: '/kontakt', label: t('valuationPage.links.contact') },

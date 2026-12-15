@@ -17,6 +17,7 @@ export default [
     route('verkaufssupport', 'routes/verkaufssupport.tsx'),
     route('rechner', 'routes/rechner.tsx'),
     route('immobilienbewertung-rechner', 'routes/immobilienbewertung-rechner.tsx'),
+    route('immobilienbewertung-muenster', 'routes/immobilienbewertung-muenster.tsx'),
     route('tippgeber', 'routes/tippgeber.tsx'),
     route('add-property', 'pages/Auth/Login.tsx'),
     route('register', 'pages/Auth/Register.tsx'),

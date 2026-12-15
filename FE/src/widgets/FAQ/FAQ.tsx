@@ -13,11 +13,17 @@ interface FaqItem {
 interface FaqProps {
   /** ключ i18n с { title, items }; по умолчанию — FAQ главной */
   i18nKey?: 'faq' | 'salesPage.faq' | 'valuationPage.faq';
+  /** готовые вопросы и заголовок (страницы с текстами вне i18n); тогда i18nKey не используется */
+  items?: FaqItem[];
+  title?: string;
+  /** false — FAQPage-разметка выводится в другом месте (meta маршрута) */
+  withSchema?: boolean;
 }
 
-const FAQ = ({ i18nKey = 'faq' }: FaqProps) => {
+const FAQ = ({ i18nKey = 'faq', items: ownItems, title: ownTitle, withSchema = true }: FaqProps) => {
   const { t } = useTranslation();
-  const items = t(`${i18nKey}.items`, { returnObjects: true }) as FaqItem[];
+  const items = ownItems ?? (t(`${i18nKey}.items`, { returnObjects: true }) as FaqItem[]);
+  const title = ownTitle ?? t(`${i18nKey}.title`);
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -34,10 +40,12 @@ const FAQ = ({ i18nKey = 'faq' }: FaqProps) => {
 
   return (
     <section className={styles.section}>
-      <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+      {withSchema && (
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+      )}
       <div className={styles.inner}>
         <h2 className={styles.title} data-reveal="">
-          {t(`${i18nKey}.title`)}
+          {title}
         </h2>
         <div className={styles.list} data-reveal="" style={{ '--d': '120ms' } as React.CSSProperties}>
           {items.map((item, i) => (

@@ -1,0 +1,361 @@
+/* /immobilienbewertung-muenster — токены --h-* даёт PageShell; секции в стиле PageSections */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Hero ---- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(480px, 70vh, 680px);
+  padding: clamp(96px, 12vw, 160px) var(--h-gutter) clamp(40px, 7vw, 88px);
+  background-color: var(--h-ink);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(22, 12, 32, 0.88) 0%,
+      rgba(22, 12, 32, 0.55) 60%,
+      rgba(22, 12, 32, 0.3) 100%
+    ),
+    linear-gradient(0deg, var(--h-ink) 0%, rgba(22, 12, 32, 0) 35%),
+    url('@shared/assets/hero-valuation/hero-valuation-photo.webp');
+  background-size: cover;
+  background-position: center;
+  color: var(--h-on-dark);
+}
+.heroInner {
+  width: 100%;
+  max-width: var(--h-max);
+  margin: 0 auto;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 18px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--h-accent-light);
+}
+.eyebrow::before {
+  content: '';
+  width: 56px;
+  height: 1px;
+  background: var(--h-accent-light);
+}
+.h1 {
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--h-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--h-on-dark);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.subtitle {
+  max-width: 58ch;
+  margin: clamp(16px, 2vw, 24px) 0 0;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--h-on-dark-muted);
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.35s var(--h-ease),
+    border-color 0.35s var(--h-ease);
+}
+.btnPrimary {
+  border: 1px solid var(--h-accent);
+  background: var(--h-accent);
+  color: #fff;
+  box-shadow: 0 10px 30px -12px rgba(36, 87, 197, 0.7);
+}
+.btnPrimary:hover {
+  background: var(--h-accent-hover);
+  border-color: var(--h-accent-hover);
+  color: #fff;
+}
+.btnGhost {
+  border: 1px solid var(--h-line-dark);
+  background: transparent;
+  color: var(--h-on-dark);
+}
+.btnGhost:hover {
+  border-color: var(--h-accent-light);
+  color: var(--h-on-dark);
+}
+
+/* ---- Kurzantwort ---- */
+.lead {
+  padding: clamp(40px, 5vw, 72px) max(var(--h-gutter), calc((100% - var(--h-max)) / 2));
+  background: var(--h-paper);
+  color: var(--h-on-paper);
+  border-bottom: 1px solid var(--h-line-paper);
+}
+.leadTitle {
+  margin: 0 0 18px;
+  font-family: var(--h-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.leadText {
+  max-width: 66ch;
+  margin: 0;
+  font-family: var(--h-display);
+  font-size: clamp(1.2rem, 0.95rem + 0.8vw, 1.6rem);
+  line-height: 1.45;
+}
+.leadLink {
+  margin: 18px 0 0;
+  color: var(--h-on-paper-muted);
+  line-height: 1.6;
+}
+
+/* ---- Секции: H2 слева, содержимое справа ---- */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 6vw, 96px);
+  align-items: start;
+  padding: clamp(40px, 5vw, 72px) max(var(--h-gutter), calc((100% - var(--h-max)) / 2));
+  background: var(--h-paper);
+  color: var(--h-on-paper);
+  border-bottom: 1px solid var(--h-line-paper);
+}
+.title {
+  margin: 0;
+  font-family: var(--h-display);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 1.1rem + 1.8vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--h-on-paper);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.title::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 18px;
+  background: var(--h-accent);
+}
+.body {
+  margin: 0 0 1rem;
+  max-width: 64ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--h-on-paper-muted);
+}
+.note {
+  margin: 14px 0 1.2rem;
+  max-width: 64ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--h-on-paper-muted);
+}
+.inlineLink,
+.textLink {
+  color: var(--h-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.textLink {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+/* ---- Список карточек (факторы) и шаги ---- */
+.cards,
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--h-line-paper);
+}
+.cards > li,
+.steps > li {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--h-line-paper);
+}
+.cards .body,
+.steps .body {
+  margin: 0;
+}
+.cardTitle {
+  margin: 0 0 0.35rem;
+  font-family: var(--h-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--h-on-paper);
+}
+.steps {
+  counter-reset: step;
+}
+.steps > li {
+  position: relative;
+  counter-increment: step;
+  padding-left: 3rem;
+}
+.steps > li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  font-family: var(--h-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--h-accent);
+}
+
+/* ---- Таблицы ---- */
+.tableWrap {
+  margin: 1.2rem 0 0;
+  overflow-x: auto;
+  border: 1px solid var(--h-line-paper);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.9688rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.table th,
+.table td {
+  padding: 0.85rem 1rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--h-line-paper);
+  color: var(--h-on-paper-muted);
+}
+.table thead th {
+  font-weight: 600;
+  color: var(--h-on-paper);
+  background: var(--h-paper-2);
+}
+.table tbody th {
+  font-weight: 600;
+  color: var(--h-on-paper);
+  white-space: nowrap;
+}
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sourceLinks {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.sourceLinks li {
+  padding: 0.35rem 0;
+}
+
+/* ---- Fallbeispiel / Kundenstimmen (nur mit Daten) ---- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+.facts dt {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--h-on-paper-muted);
+}
+.facts dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--h-display);
+  font-size: 1.4rem;
+}
+.quotes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quotes li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--h-line-paper);
+}
+.quotes blockquote {
+  margin: 0;
+  font-family: var(--h-display);
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+.author {
+  margin: 0.5rem 0 0;
+  color: var(--h-on-paper-muted);
+}
+
+@media (max-width: 900px) {
+  .section {
+    /* minmax(0, …): иначе трек растягивается до min-width таблицы и секция шире экрана */
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  /* узкие экраны: все колонки видны сразу (без горизонтального скролла) */
+  .table {
+    min-width: 0;
+    font-size: 0.8125rem;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .table th,
+  .table td {
+    padding: 0.65rem 0.5rem;
+  }
+  .table tbody th {
+    width: 1%; /* колонка критерия — по ширине самого длинного слова, без переносов внутри слова */
+    hyphens: none;
+  }
+}
+@media (max-width: 480px) {
+  .btnPrimary,
+  .btnGhost {
+    width: 100%;
+  }
+}

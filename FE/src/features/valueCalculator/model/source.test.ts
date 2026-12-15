@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { calculatorPath, parseCalculatorSource } from './source.ts';
 
 test('допустимые значения from распознаются', () => {
-  for (const s of ['hero', 'nav', 'wertermittlung', 'footer', 'immobilien', 'object', 'kontakt']) {
+  for (const s of ['hero', 'nav', 'wertermittlung', 'footer', 'immobilien', 'object', 'kontakt', 'bewertung-muenster']) {
     assert.equal(parseCalculatorSource(`?from=${s}`), s);
   }
 });
