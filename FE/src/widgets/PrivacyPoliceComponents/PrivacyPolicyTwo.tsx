@@ -819,6 +819,54 @@ const PrivacyPolicyTwo = () => {
           Zustimmung gesendet wurde, Ein anonymer, zufälliger und
           verschlüsselter Schlüsselwert. der Einwilligungsstatus des Nutzers.
         </li>
+        <li>
+          Besuchsstatistik (interne Besuchsbenachrichtigung): Mit Ihrer
+          Einwilligung erfassen wir im Rahmen Ihres Besuchs, von welcher Website
+          Sie zu uns gelangt sind (nur der Domainname), welche Seiten unseres
+          Onlineangebots (ohne Parameter der Adresszeile) Sie aufrufen und zu
+          welchem Zeitpunkt, wie lange der Besuch dauert sowie ob Sie
+          Kontaktmöglichkeiten (z. B. Telefon, E-Mail, WhatsApp, Instagram) oder
+          Links zu externen Websites anklicken. Hinzu kommen technische
+          Angaben: die eingestellte Sprache, die Art des Geräts (Smartphone,
+          Tablet oder Computer), die Browserfamilie und das Betriebssystem
+          (nicht der vollständige User-Agent-String) sowie die Bildschirmgröße.
+          Die Angaben werden an unseren Server übermittelt und von dort als
+          einzelne Nachricht über den Messenger-Dienst Telegram an uns
+          weitergeleitet, damit wir nachvollziehen können, ob und wie unser
+          Onlineangebot genutzt wird. Wir erfassen und speichern dabei weder
+          Ihre IP-Adresse noch Ihren Standort, Ihren Namen, Ihre E-Mail-Adresse,
+          Eingaben in Formularen oder Cookies. Die IP-Adresse wird auf unserem
+          Server ausschließlich kurzzeitig im Arbeitsspeicher zur
+          Missbrauchsabwehr (Begrenzung der Anfragenanzahl) verwendet und nicht
+          gespeichert oder weitergegeben. Die Verarbeitung erfolgt nur nach
+          Ihrer Einwilligung über das Einwilligungsmanagement (Dienst
+          „Besuchsstatistik"); Sie können die Einwilligung jederzeit mit Wirkung
+          für die Zukunft widerrufen, indem Sie die Cookie-Einstellungen
+          aufrufen und den Dienst deaktivieren. Bereits erfasste, noch nicht
+          übermittelte Angaben werden dann verworfen. Zwecke der Verarbeitung:
+          Reichweitenmessung, Optimierung und Weiterentwicklung unseres
+          Onlineangebots sowie Erkennung des Interesses an einer Kontaktaufnahme;
+          Verarbeitete Datenarten: Nutzungsdaten (Seitenaufrufe, Verweildauer,
+          Klicks auf Kontaktmöglichkeiten), Meta- und Kommunikationsdaten
+          (Gerätetyp, Browser, Betriebssystem, Sprache, Zeitangaben);
+          Rechtsgrundlage: Einwilligung (Art. 6 Abs. 1 S. 1 lit. a) DSGVO);
+          Dienstanbieter für die Weiterleitung der Nachricht: Telegram
+          Messenger Inc. bzw. die jeweils für den Telegram-Dienst
+          verantwortliche Gesellschaft; Datenschutzerklärung:{' '}
+          <a
+            href="https://telegram.org/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            https://telegram.org/privacy
+          </a>
+          ; Aufbewahrung und Löschung: Die Nachricht wird nur in unserem
+          internen Telegram-Chat gespeichert und von uns regelmäßig gelöscht,
+          spätestens nach 12 Monaten; Übermittlung in Drittländer: Telegram
+          verarbeitet Daten möglicherweise außerhalb der EU/des EWR; die
+          Übermittlung beruht auf Ihrer Einwilligung (Art. 49 Abs. 1 S. 1 lit.
+          a) DSGVO).
+        </li>
       </ul>
 
       <h2>Onlinemarketing </h2>
