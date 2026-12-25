@@ -126,7 +126,7 @@ export const buildVisitMessage = (report: VisitReport, now: Date = new Date()): 
     .filter(Boolean)
     .join(' · ');
   const lines = [
-    `${report.hot ? '🔥' : '👀'} Визит на сайте ${SITE_HOST}${report.part === 'more' ? ' (продолжение)' : ''}`,
+    `👀 Визит на сайте ${SITE_HOST}${report.part === 'more' ? ' (продолжение)' : ''}`,
     report.part === 'first' ? `Откуда: ${report.referrer || 'напрямую / неизвестно'}` : null,
     report.part === 'first'
       ? `Страниц: ${pages.length} · на сайте ${seconds(report.duration)}`

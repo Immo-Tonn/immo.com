@@ -50,7 +50,7 @@ test('buildVisitMessage: формат, без IP', () => {
     part: 'first', hot: true, referrer: 'google.com', locale: 'de', viewport: '390x844',
     userAgent: 'Safari · iOS', device: 'Смартфон', duration: 75,
   });
-  assert.match(msg, /^🔥 Визит на сайте immo-tonn\.com/);
+  assert.match(msg, /^👀 Визит на сайте immo-tonn\.com/);
   assert.match(msg, /Откуда: google\.com/);
   assert.match(msg, /Страниц: 1 · на сайте 1 мин 15 с/);
   assert.match(msg, /40 с ✉️ нажали: Telefon/);
