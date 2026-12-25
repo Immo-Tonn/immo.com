@@ -8,6 +8,7 @@ import {
 } from 'react-router';
 import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import VisitNotifier from '@features/visitReport/VisitNotifier';
 import ScrollToTop from '@shared/ui/ScrollToTop/ScrollToTop';
 import 'leaflet/dist/leaflet.css';
 import '@shared/styles/global.css';
@@ -95,6 +96,7 @@ export default function Root() {
       <ScrollToTop />
       <Outlet />
       <Analytics />
+      <VisitNotifier />
     </>
   );
 }

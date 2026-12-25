@@ -11,6 +11,7 @@ import commercial_NonResidentialBuildingsRoutes from './routes/commercial_NonRes
 import landPlotRoutes from './routes/landPlotsRoutes';
 import residentialHousesRoutes from './routes/residentialHousesRoutes';
 import emailRoutes from './routes/emailRoutes';
+import reportRoutes from './routes/reportRoutes';
 import videosRoutes from './routes/videosRoutes';
 import mongoose from 'mongoose';
 import { startRebuildReconciler } from './utils/rebuildReconciler';
@@ -96,6 +97,7 @@ app.use(
 app.use('/api/landPlots', landPlotRoutes);
 app.use('/api/residentialHouses', residentialHousesRoutes);
 app.use('/api/email', emailRoutes);
+app.use('/api/report', reportRoutes);
 
 app.use(errorLogger);
 app.use(errorHandler);
