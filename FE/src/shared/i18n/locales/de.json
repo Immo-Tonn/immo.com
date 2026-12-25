@@ -25,8 +25,8 @@
       "description": "Vereinbaren Sie jetzt Ihren persönlichen Beratungstermin bei Immo Tonn in Münster – über das Kontaktformular, per Telefon oder E-Mail."
     },
     "verkaufssupport": {
-      "title": "Immobilie verkaufen in Münster – persönlich begleitet | Immo Tonn",
-      "description": "Wohnung oder Haus in Münster verkaufen: kostenlose Bewertung, persönliche Beratung und Begleitung bis zur Übergabe. Jetzt Beratung vereinbaren."
+      "title": "Immobilie verkaufen in Münster | Makler Immo Tonn",
+      "description": "Haus, Wohnung oder Grundstück in Münster verkaufen: persönliche Begleitung durch Ihren Makler vor Ort bis zur Übergabe. Vereinbaren Sie einen Beratungstermin."
     },
     "rechtUndRat": {
       "title": "Recht & Rat – Informationen zu Kauf und Verkauf | Immo Tonn",
@@ -212,6 +212,10 @@
       "objektstyling": "Objektstyling",
       "wertermittlung": "Wertermittlung",
       "finanzierung": "Finanzierung"
+    },
+    "more": {
+      "valuationMuenster": "Immobilienbewertung in Münster",
+      "sell": "Immobilie verkaufen in Münster"
     }
   },
   "realEstate": {
@@ -329,7 +333,8 @@
   },
   "heroValuation": {
     "eyebrow": "Immobilienbewertung mit Immo Tonn – Wir kennen den Wert Ihres Zuhauses",
-    "title": "Immobilienbewertung in Münster – kostenlos und unverbindlich"
+    "title": "Wertermittlung Ihrer Immobilie in Münster und im Münsterland",
+    "subtitle": "Kostenlos und unverbindlich"
   },
   "valuationCTA": {
     "firstTitle": "Viele Eigentümer fragen sich: Was ist meine Immobilie heute wert?",
