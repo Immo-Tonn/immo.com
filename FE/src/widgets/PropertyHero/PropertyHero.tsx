@@ -13,6 +13,7 @@ import {
 } from '@shared/types/propertyTypes';
 import { fadeInOnScroll } from '@shared/anim/animations';
 import { useTranslation } from 'react-i18next';
+import { Link } from '@shared/lib/localeRouter';
 
 interface PropertyHeroProps {
   object: RealEstateObject;
@@ -178,6 +179,14 @@ const renderAddress = () => {
 
   return (
     <section className={styles.section}>
+      {/* Хлебные крошки: возврат к списку объектов */}
+      <nav className={styles.crumbs} aria-label="Breadcrumb">
+        <Link to="/">{t('seo.breadcrumb.home')}</Link>
+        <svg className={styles.crumbSep} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+        <Link to="/immobilien">{t('seo.breadcrumb.immobilien')}</Link>
+      </nav>
       <h1
         className={styles.title}
         ref={el => {
