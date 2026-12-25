@@ -13,7 +13,7 @@ import {
 } from '@shared/types/propertyTypes';
 import { fadeInOnScroll } from '@shared/anim/animations';
 import { useTranslation } from 'react-i18next';
-import { Link } from '@shared/lib/localeRouter';
+import { Link, useNavigate } from '@shared/lib/localeRouter';
 
 interface PropertyHeroProps {
   object: RealEstateObject;
@@ -37,6 +37,7 @@ const PropertyHero: React.FC<PropertyHeroProps> = ({
   isAdmin = false,
 }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -66,6 +67,9 @@ const PropertyHero: React.FC<PropertyHeroProps> = ({
     // мобильной карусели. Она оставалась правее экрана — белая полоса справа.
     const narrow = window.matchMedia('(max-width: 768px)').matches;
     refs.current.forEach((ref, i) => {
+      // Фото на телефоне показываем сразу: иначе оно ниже линии запуска анимации
+      // и остаётся невидимым, пока страницу не прокрутят.
+      if (narrow && (i === 1 || i === 3)) return;
       if (ref)
         fadeInOnScroll(
           { current: ref },
@@ -179,14 +183,22 @@ const renderAddress = () => {
 
   return (
     <section className={styles.section}>
-      {/* Хлебные крошки: возврат к списку объектов */}
-      <nav className={styles.crumbs} aria-label="Breadcrumb">
-        <Link to="/">{t('seo.breadcrumb.home')}</Link>
-        <svg className={styles.crumbSep} viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 5l7 7-7 7" />
+      {/* Назад: к предыдущей странице (обычно список объектов), иначе — к списку */}
+      <Link
+        to="/immobilien"
+        className={styles.backLink}
+        onClick={e => {
+          if ((window.history.state?.idx ?? 0) > 0) {
+            e.preventDefault();
+            navigate(-1);
+          }
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
         </svg>
-        <Link to="/immobilien">{t('seo.breadcrumb.immobilien')}</Link>
-      </nav>
+        {t('propertyHero.back')}
+      </Link>
       <h1
         className={styles.title}
         ref={el => {

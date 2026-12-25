@@ -841,45 +841,37 @@ iframe {
   background: #fff;
 }
 
-/* Хлебные крошки над названием объекта (в той же области сетки, над отступом заголовка) */
-.crumbs {
+/* Кнопка «Назад» над названием объекта (в той же области сетки, над отступом заголовка) */
+.backLink {
   grid-area: title;
   align-self: start;
+  justify-self: start;
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding-top: var(--h-top);
+  gap: 4px;
+  margin-top: calc(var(--h-top) - 8px);
+  padding: 8px 8px 8px 0;
   font-family: var(--h-sans);
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--h-on-dark-muted);
-}
-.crumbs a {
-  color: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  color: #fff;
   text-decoration: none;
-  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.crumbs a:last-of-type {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(255, 255, 255, 0.4);
-}
-.crumbs a:hover {
-  color: #fff;
-}
-.crumbSep {
-  width: 14px;
-  height: 14px;
+.backLink svg {
+  width: 20px;
+  height: 20px;
+  margin-left: -4px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.7;
+}
+.backLink:hover {
+  color: var(--h-on-dark-muted);
 }
 .section > .title {
   padding-top: calc(var(--h-top) + 2.25rem);

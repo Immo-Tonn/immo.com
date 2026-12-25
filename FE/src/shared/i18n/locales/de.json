@@ -449,6 +449,7 @@
     "delete": "Löschen"
   },
   "propertyHero": {
+    "back": "Zurück",
     "sold": "VERKAUFT",
     "reserved": "RESERVIERT",
     "noMedia": "Es wurden noch keine Fotos oder Videos hochgeladen.",

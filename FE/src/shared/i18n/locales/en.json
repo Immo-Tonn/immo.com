@@ -422,6 +422,7 @@
     "delete": "Delete"
   },
   "propertyHero": {
+    "back": "Back",
     "sold": "SOLD",
     "reserved": "RESERVED",
     "noMedia": "No photos or videos have been uploaded yet.",
