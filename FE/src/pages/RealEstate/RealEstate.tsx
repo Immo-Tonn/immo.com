@@ -11,6 +11,7 @@ import {
 import LoadingErrorHandler from '@shared/ui/LoadingErrorHandler/LoadingErrorHandler';
 import { fadeInOnScroll } from '@shared/anim/animations';
 import { useTranslation } from 'react-i18next';
+import CalculatorPromo from '@widgets/CalculatorPromo/CalculatorPromo';
 import { withPageShell } from '@shared/ui/PageShell/PageShell';
 
 const RealEstate = () => {
@@ -121,6 +122,9 @@ const RealEstate = () => {
             </div>
           )}
         </section>
+      )}
+      {!loading && !err && (
+        <CalculatorPromo variant="immobilien" tone="dark" />
       )}
     </>
   );

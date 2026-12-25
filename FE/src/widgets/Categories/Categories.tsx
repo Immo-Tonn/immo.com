@@ -1,10 +1,14 @@
 import { CategoriesData, CategoryItem } from './CategoriesData';
 import styles from './Categories.module.css';
-import { NavLink } from '@shared/lib/localeRouter';
+import { Link, NavLink } from '@shared/lib/localeRouter';
 import { useTranslation } from 'react-i18next';
 
 const Categories = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Текстовые ссылки под карточками — только в немецкой версии (без немецкого текста в en/ru)
+  const more = i18n.getResource(i18n.language, 'translation', 'categories.more') as
+    | { valuationMuenster: string; sell: string }
+    | undefined;
 
   return (
     <section className={styles.section}>
@@ -48,6 +52,15 @@ const Categories = () => {
           </li>
         ))}
       </ul>
+      {more && (
+        <p className={styles.more}>
+          <Link to="/immobilienbewertung-muenster">{more.valuationMuenster}</Link>
+          <span className={styles.moreSep} aria-hidden="true">
+            ·
+          </span>
+          <Link to="/verkaufssupport">{more.sell}</Link>
+        </p>
+      )}
     </section>
   );
 };

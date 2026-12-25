@@ -1,0 +1,171 @@
+/* Verkaufssupport и Wertermittlung — вводный абзац, списки и CTA в стиле соседних секций */
+.intro,
+.section {
+  padding: clamp(40px, 5vw, 72px)
+    max(var(--h-gutter), calc((100% - var(--h-max)) / 2));
+  background: var(--h-paper);
+  color: var(--h-on-paper);
+}
+
+.intro {
+  border-bottom: 1px solid var(--h-line-paper);
+}
+.intro > p {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--h-display);
+  font-size: clamp(1.3rem, 1rem + 0.9vw, 1.75rem);
+  line-height: 1.4;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 6vw, 96px);
+  align-items: start;
+  border-bottom: 1px solid var(--h-line-paper);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--h-display);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 1.1rem + 1.8vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--h-on-paper);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.title::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 18px;
+  background: var(--h-accent);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: item;
+  border-top: 1px solid var(--h-line-paper);
+}
+.list li {
+  position: relative;
+  counter-increment: item;
+  padding: 0.95rem 0 0.95rem 2.4rem;
+  border-bottom: 1px solid var(--h-line-paper);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--h-on-paper-muted);
+}
+ul.list li::before {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 1.75rem;
+  width: 10px;
+  height: 1px;
+  background: var(--h-accent);
+}
+ol.list li::before {
+  content: counter(item, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.95rem;
+  font-family: var(--h-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--h-accent);
+}
+
+.extraTitle {
+  margin: 2rem 0 0.8rem;
+  font-weight: 600;
+}
+
+.textLink {
+  display: inline-block;
+  margin-top: 1.4rem;
+  color: var(--h-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cta {
+  padding: clamp(56px, 7vw, 104px)
+    max(var(--h-gutter), calc((100% - var(--h-max)) / 2));
+  background: var(--h-ink);
+  color: var(--h-on-dark);
+}
+
+.ctaTitle {
+  margin: 0 0 1.6rem;
+  font-family: var(--h-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+  color: var(--h-on-dark);
+  text-wrap: balance;
+}
+
+.cta .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px 34px;
+  border: 1px solid var(--h-accent);
+  border-radius: 999px;
+  background: var(--h-accent);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 10px 30px -12px rgba(36, 87, 197, 0.7);
+  transition: background-color 0.35s var(--h-ease);
+}
+.cta .button:hover {
+  background: var(--h-accent-hover);
+  border-color: var(--h-accent-hover);
+  color: #fff;
+}
+
+.note {
+  max-width: 56ch;
+  margin: 1rem 0 0;
+  line-height: 1.65;
+  color: var(--h-on-dark-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  margin: clamp(32px, 4vw, 48px) 0 0;
+  padding: 24px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--h-line-dark);
+}
+.links li {
+  list-style: none;
+}
+.links a {
+  color: var(--h-on-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.links a:hover {
+  color: var(--h-accent-light);
+}
+
+@media (max-width: 900px) {
+  .section {
+    grid-template-columns: 1fr;
+  }
+}

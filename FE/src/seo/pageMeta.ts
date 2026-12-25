@@ -9,7 +9,7 @@ const seoOf = (lang: Lang, key: string): SeoText => {
 
 /** meta-функция маршрута: тексты из locale seo.<key>, canonical/hreflang по реестру. */
 export const pageMeta =
-  (seoKey: string, path: string) =>
+  (seoKey: string, path: string, ld?: object[]) =>
   ({ params }: { params: { lang?: string } }) => {
     const lang = toLang(params.lang);
     const { title, description } = seoOf(lang, seoKey);
@@ -18,5 +18,5 @@ export const pageMeta =
       path !== '/' && names[seoKey]
         ? [{ name: names[seoKey]!, path }]
         : undefined;
-    return buildMeta({ title, description, lang, path, crumbs });
+    return buildMeta({ title, description, lang, path, crumbs, ld });
   };

@@ -122,6 +122,15 @@
   resize: vertical;
 }
 
+.counter {
+  margin-top: 4px;
+  font-family: var(--h-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--h-on-paper-muted);
+}
+
 .checkboxContainer {
   display: flex;
   align-items: flex-start;
@@ -261,4 +270,21 @@
 /* Область страницы тянется до футера: без белой полосы под короткой формой */
 :global(main):has(.formWrapper) {
   background: var(--h-paper, #f4efe8);
+}
+
+/* Подсказка над формой /kontakt: ссылка на калькулятор */
+.calcHint {
+  margin: calc(var(--h-after) * -0.45) 0 var(--h-after);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--h-on-paper-muted);
+}
+.calcHintLink {
+  color: var(--h-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.calcHintLink:hover,
+.calcHintLink:focus-visible {
+  color: var(--h-accent-hover);
 }

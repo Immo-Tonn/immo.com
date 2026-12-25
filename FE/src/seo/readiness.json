@@ -34,6 +34,14 @@
     "en",
     "ru"
   ],
+  "/tippgeber": [
+    "de",
+    "en",
+    "ru"
+  ],
+  "/immobilienbewertung-muenster": [
+    "de"
+  ],
   "/immobilien": [
     "de"
   ],
@@ -59,5 +67,6 @@
   "/change-password": [],
   "/create-object": [],
   "/preview-object/:id": [],
-  "/edit-object/:id": []
+  "/edit-object/:id": [],
+  "/immobilienbewertung-rechner": []
 }

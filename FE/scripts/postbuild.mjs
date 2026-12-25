@@ -3,7 +3,8 @@
 //     всё равно запускается (например, показывает объект, ещё не попавший в prerender);
 //  2) built-objects.json — какие объекты есть в этой сборке
 //  3) build-info.json — отпечаток данных, с которыми собран сайт
-//  4) sitemap.xml: только готовые языковые версии (src/seo/readiness.json) и собранные объекты.
+//  4) sitemap.xml: только готовые языковые версии (src/seo/readiness.json) и собранные объекты;
+//     lastmod статичных страниц — из src/seo/lastmod.json.
 // Список объектов берётся из prerender (API при сборке читает react-router.config.ts;
 // при его недоступности сборка падает — прежний деплой остаётся на production).
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
@@ -13,11 +14,19 @@ const SITE = 'https://immo-tonn.com';
 const PAGES = [
   '/', '/immobilien', '/wertermittlung', '/finanzierung', '/rechner',
   '/verkaufssupport', '/kontakt', '/recht-und-rat', '/objectstyling',
-  '/legalnotice', '/privacypolicy', '/cancellationpolicy',
+  '/legalnotice', '/privacypolicy', '/cancellationpolicy', '/tippgeber',
+  '/immobilienbewertung-muenster',
 ];
 // В sitemap и hreflang попадают только ГОТОВЫЕ языковые версии (src/seo/readiness.json)
 const readiness = JSON.parse(await readFile('src/seo/readiness.json', 'utf8'));
 const ready = key => readiness[key] ?? ['de'];
+// lastmod — явные даты из src/seo/lastmod.json (не дата сборки: не меняется без правок содержимого)
+const lastmod = JSON.parse(await readFile('src/seo/lastmod.json', 'utf8'));
+for (const p of PAGES) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod[p] ?? '')) {
+    throw new Error(`src/seo/lastmod.json: нет даты YYYY-MM-DD для ${p}`);
+  }
+}
 const url = (lang, p) =>
   SITE + (lang === 'de' ? p : p === '/' ? `/${lang}` : `/${lang}${p}`);
 
@@ -44,11 +53,11 @@ await writeFile(
 );
 
 const items = [
-  ...PAGES.map(p => ({ path: p, key: p })),
+  ...PAGES.map(p => ({ path: p, key: p, lastmod: lastmod[p] })),
   ...ids.map(id => ({ path: `/immobilien/${id}`, key: '/immobilien/:id' })),
 ];
 
-const entry = ({ path: p, key }) => {
+const entry = ({ path: p, key, lastmod: date }) => {
   const langs = ready(key);
   // hreflang — только если готовы минимум 2 языка
   const alt =
@@ -62,7 +71,9 @@ const entry = ({ path: p, key }) => {
           )
           .join('\n') + '\n'
       : '';
-  return langs.map(l => `  <url>\n    <loc>${url(l, p)}</loc>\n${alt}  </url>`).join('\n');
+  // у объектов даты обновления нет — lastmod не выводится
+  const mod = date ? `    <lastmod>${date}</lastmod>\n` : '';
+  return langs.map(l => `  <url>\n    <loc>${url(l, p)}</loc>\n${mod}${alt}  </url>`).join('\n');
 };
 
 await writeFile(

@@ -1,0 +1,110 @@
+/* Блок «Калькулятор» на страницах /wertermittlung, /immobilien и страницы объекта.
+   Токены --h-* приходят из PageShell; тот же ритм, что у PageSections (секция «заголовок + текст»). */
+.promo {
+  padding: clamp(32px, 4vw, 56px)
+    max(var(--h-gutter), calc((100% - var(--h-max)) / 2));
+}
+.paper {
+  background: var(--h-paper);
+  color: var(--h-on-paper);
+  border-bottom: 1px solid var(--h-line-paper);
+}
+.dark {
+  background: var(--h-ink);
+  color: var(--h-on-dark);
+  border-top: 1px solid var(--h-line-dark);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(20px, 6vw, 96px);
+  align-items: start;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--h-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.title::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 14px;
+  background: var(--h-accent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+}
+.text {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.paper .text {
+  color: var(--h-on-paper-muted);
+}
+.dark .text {
+  color: var(--h-on-dark-muted);
+}
+
+.cta {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1px solid var(--h-accent);
+  border-radius: 999px;
+  background: var(--h-accent);
+  font-family: var(--h-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background-color 0.35s var(--h-ease),
+    border-color 0.35s var(--h-ease);
+}
+.cta::after {
+  content: '\2192' / '';
+  flex: none;
+  font-size: 1.15em;
+}
+.cta:hover,
+.cta:focus-visible {
+  background: var(--h-accent-hover);
+  border-color: var(--h-accent-hover);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .cta {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 22px;
+    font-size: 1rem;
+  }
+}

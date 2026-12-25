@@ -150,14 +150,14 @@
 }
 
 .ctaGhost {
-  border: 1px solid rgba(246, 241, 234, 0.55);
-  background: rgba(22, 12, 32, 0.38);
+  border: 1px solid rgba(246, 241, 234, 0.4);
+  background: rgba(22, 12, 32, 0.88);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--h-on-dark);
 }
 .ctaGhost.cta:hover {
-  background: rgba(246, 241, 234, 0.14);
+  background: rgba(52, 36, 78, 0.94);
   border-color: var(--h-on-dark);
   transform: translateY(-2px);
 }
@@ -238,23 +238,44 @@
       ),
       linear-gradient(0deg, var(--h-ink) 0%, rgba(22, 12, 32, 0) 14%);
   }
+  .inner,
+  .actions,
+  .title,
+  .since {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
   .inner {
     display: flex;
     flex-direction: column;
     padding-top: 36px;
-    padding-bottom: 32px;
+    /* запас снизу: плавающая иконка cookie (Usercentrics) не перекрывает CTA */
+    padding-bottom: calc(32px + 56px);
   }
   .actions {
     margin-top: auto;
     flex-direction: column;
   }
   .cta {
+    box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     justify-content: space-between;
-    padding: 0 26px;
+    min-height: 56px;
+    padding: 0 22px;
+    font-size: 1rem;
   }
   .lineAccent {
     padding-left: 0;
+  }
+}
+
+/* очень узкие экраны: на 16 px длинная надпись переносится — оставляем 15 px */
+@media (max-width: 374px) {
+  .cta {
+    font-size: 0.9375rem;
   }
 }
 

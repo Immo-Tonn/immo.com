@@ -3,7 +3,7 @@ import type { Config } from '@react-router/dev/config';
 import { objectsFingerprint } from './scripts/fingerprint.mjs';
 
 // Для тестового окружения адрес API можно переопределить (по умолчанию — боевой)
-const API = process.env.API_BASE_URL ?? 'https://immo-tonn.de/api';
+const API = process.env.API_BASE_URL ?? 'https://api.immo-tonn.de/api';
 const PAGES = [
   '/',
   '/immobilien',
@@ -17,7 +17,10 @@ const PAGES = [
   '/legalnotice',
   '/privacypolicy',
   '/cancellationpolicy',
+  '/tippgeber',
+  '/immobilienbewertung-muenster',
   '/kontakt/danke',
+  '/immobilienbewertung-rechner', // Preview: noindex (readiness.json), в sitemap не входит
 ];
 
 export default {

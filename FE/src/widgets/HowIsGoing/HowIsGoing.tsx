@@ -1,8 +1,6 @@
-import Button from '@shared/ui/Button/Button';
 import styles from './HowIsGoing.module.css';
 import { useEffect, useRef } from 'react';
 import { fadeInOnScroll } from '@shared/anim/animations';
-import { Link } from '@shared/lib/localeRouter';
 import { useTranslation } from 'react-i18next';
 
 const HowIsGoing = () => {
@@ -46,7 +44,7 @@ const HowIsGoing = () => {
             ))}
           </ul>
         </div>
-        <h3>{t('howIsGoing.processTitle')}</h3>
+        <h2>{t('howIsGoing.processTitle')}</h2>
         <div
           className={styles.listWrapper}
           ref={el => {
@@ -58,19 +56,6 @@ const HowIsGoing = () => {
               <li key={i}>{item}</li>
             ))}
           </ol>
-        </div>
-        <div
-          className={styles.buttonWrapper}
-          ref={el => {
-            refs.current[3] = el;
-          }}
-        >
-          <Link to="/kontakt" style={{ marginTop: '113px' }}>
-            <Button
-              initialText={t('howIsGoing.cta')}
-              clickedText={t('common.redirecting')}
-            />
-          </Link>
         </div>
       </div>
     </section>

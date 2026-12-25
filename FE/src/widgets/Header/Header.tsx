@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from '@shared/lib/localeRouter';
+import { useLocation } from 'react-router';
+import { Link, NavLink, useNavigate } from '@shared/lib/localeRouter';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import {
@@ -16,6 +17,8 @@ import AdminDropdownMenu from '@widgets/AdminDropdownMenu/AdminDropdownMenu';
 import { dispatchLogoutEvent } from '@features/utils/authEvent';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
+import { readinessKey } from '../../seo/meta';
+import { calculatorPath } from '@features/valueCalculator/model/source';
 
 interface NavLink {
   label: string;
@@ -39,6 +42,9 @@ const PhoneIcon = () => (
 
 const Header = () => {
   const { t } = useTranslation();
+  // на главной ниже есть блок акции, на самой /tippgeber (на любом языке) ссылка на текущую страницу не нужна
+  const path = readinessKey(useLocation().pathname);
+  const showTippTop = path !== '/' && path !== '/tippgeber';
 
   /* ---------- navigation state ---------- */
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
@@ -83,6 +89,7 @@ const Header = () => {
   const navLinks: NavLink[] = [
     { label: t('nav.home'), path: '/' },
     { label: t('nav.valuation'), path: '/wertermittlung' },
+    { label: t('nav.calculator'), path: calculatorPath('nav') },
     { label: t('nav.realEstate'), path: '/immobilien' },
     { label: t('nav.financing'), path: '/finanzierung' },
     { label: t('nav.contact'), path: '/kontakt' },
@@ -129,7 +136,18 @@ const Header = () => {
             )}
           </div>
 
+          {showTippTop && (
+            <Link to="/tippgeber" className={styles.tippTop}>
+              {t('header.tippgeber')}
+            </Link>
+          )}
+
           <div className={styles.mobileActions}>
+            {showTippTop && (
+              <Link to="/tippgeber" className={styles.tippTablet}>
+                {t('header.tippgeber')}
+              </Link>
+            )}
             <a
               href="tel:+491743454419"
               className={styles.callIconButton}
@@ -186,6 +204,16 @@ const Header = () => {
                 </ListItem>
               ))}
             </List>
+
+            <Link
+              to="/tippgeber"
+              className={styles.drawerTipp}
+              onClick={handleNavLinkClick}
+            >
+              <span className={styles.drawerTippText}>
+                {t('header.tippgeber')}
+              </span>
+            </Link>
 
             {/* --- ADMIN DROPDOWN (мобильное меню) --- */}
             {isAdmin && (

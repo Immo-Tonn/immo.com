@@ -1,12 +1,18 @@
 import { Link } from '@shared/lib/localeRouter';
 import { useTranslation } from 'react-i18next';
+import { readyLangs, toLang } from '../../seo/meta';
 import styles from './Footer.module.css';
+import { calculatorPath } from '@features/valueCalculator/model/source';
 import logo from '@shared/assets/about-us/logo-white.svg';
 import instagram from '@shared/assets/footer/instagram.svg';
 import linkedIn from '@shared/assets/footer/linkedin.svg';
 // import youtube from '@shared/assets/footer/youtube.svg'; // пока не подключаем
 const Footer = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // страница существует только на готовых языках (readiness.json): сейчас — немецкий
+  const showMuenster = readyLangs('/immobilienbewertung-muenster').includes(
+    toLang(i18n.language?.slice(0, 2)),
+  );
   return (
     <footer className={styles.footer}>
       <div className={styles.topStripe} />
@@ -24,6 +30,17 @@ const Footer = () => {
             <li>
               <Link to="/cancellationpolicy">{t('footer.cancellationPolicy')}</Link>
             </li>
+            <li>
+              <Link to="/tippgeber">{t('footer.tippgeber')}</Link>
+            </li>
+            <li>
+              <Link to={calculatorPath('footer')}>{t('footer.calculator')}</Link>
+            </li>
+            {showMuenster && (
+              <li>
+                <Link to="/immobilienbewertung-muenster">{t('footer.valuationMuenster')}</Link>
+              </li>
+            )}
           </ul>
         </div>
         <div className={styles.footerMiddle}>
@@ -73,8 +90,8 @@ const Footer = () => {
           >
             Sessendrupweg 54 <p>48161 Münster</p>
           </a>
-          <a href="mailto:tonn_andreas@web.de" className={styles.footerEmail}>
-            tonn_andreas@web.de
+          <a href="mailto:info@immo-tonn.com" className={styles.footerEmail}>
+            info@immo-tonn.com
           </a>
         </div>
       </div>

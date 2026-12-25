@@ -10,6 +10,7 @@ import {
   usePropertyData,
   type PropertyBundle,
 } from '@shared/api/usePropertyData';
+import CalculatorPromo from '@widgets/CalculatorPromo/CalculatorPromo';
 import ContactForm from '@features/contact/ui/ContactForm';
 import styles from './PropertyPage.module.css';
 import LoadingErrorHandler from '@shared/ui/LoadingErrorHandler/LoadingErrorHandler';
@@ -174,6 +175,7 @@ const PropertyPage: React.FC = () => {
           )}
 
           <ContactForm />
+          <CalculatorPromo variant="object" tone="dark" />
         </>
       )}
     </div>

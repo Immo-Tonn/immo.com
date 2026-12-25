@@ -1,8 +1,8 @@
 {
   "seo": {
     "wertermittlung": {
-      "title": "Immobilienbewertung Münster – Kostenlose Wertermittlung | Immo Tonn",
-      "description": "Kostenlose, unverbindliche Immobilienbewertung in Münster und Umgebung: Erfahren Sie transparent und fundiert, was Ihre Immobilie heute wert ist – Immo Tonn."
+      "title": "Wertermittlung Immobilien Münsterland | Immo Tonn",
+      "description": "Wertermittlung für Immobilien in Münster und im Münsterland: Was ist Ihr Haus oder Ihre Wohnung wert? Kostenlos & unverbindlich durch Ihren Makler vor Ort."
     },
     "home": {
       "title": "Immobilienbewertung & Makler in Münster | Immo Tonn",
@@ -25,8 +25,8 @@
       "description": "Vereinbaren Sie jetzt Ihren persönlichen Beratungstermin bei Immo Tonn in Münster – über das Kontaktformular, per Telefon oder E-Mail."
     },
     "verkaufssupport": {
-      "title": "Verkaufssupport – mehr als nur Vermittlung | Immo Tonn",
-      "description": "Rundum-Service vom Profi: Der Makler analysiert den Markt und empfiehlt den optimalen Angebotspreis für Ihre Immobilie."
+      "title": "Immobilie verkaufen in Münster | Makler Immo Tonn",
+      "description": "Haus, Wohnung oder Grundstück in Münster verkaufen: persönliche Begleitung durch Ihren Makler vor Ort bis zur Übergabe. Vereinbaren Sie einen Beratungstermin."
     },
     "rechtUndRat": {
       "title": "Recht & Rat – Informationen zu Kauf und Verkauf | Immo Tonn",
@@ -48,6 +48,10 @@
       "title": "Widerrufsbelehrung | Immo Tonn",
       "description": "Widerrufsrecht: Den Vertrag können Sie binnen vierzehn Tagen ohne Angabe von Gründen widerrufen – Informationen zu Frist, Ausübung und Folgen."
     },
+    "tippgeber": {
+      "title": "Tippgeber-Programm Münster | Bis zu 5.000 € | IMMO TONN",
+      "description": "Empfehlen Sie IMMO TONN weiter und erhalten Sie bei erfolgreichem Verkauf in Münster eine Vergütung von 200 € bis 5.000 €. Teilnahmebedingungen online einsehen."
+    },
     "breadcrumb": {
       "home": "Startseite",
       "immobilien": "Immobilien",
@@ -56,7 +60,18 @@
       "rechner": "Finanzierungsrechner",
       "kontakt": "Kontakt",
       "verkaufssupport": "Verkaufssupport",
-      "rechtUndRat": "Recht & Rat"
+      "rechtUndRat": "Recht & Rat",
+      "tippgeber": "Tippgeber-Programm",
+      "preisorientierung": "Preisorientierung",
+      "immobilienbewertungMuenster": "Immobilienbewertung Münster"
+    },
+    "preisorientierung": {
+      "title": "Preisorientierung für Ihre Immobilie in Münster | Immo Tonn",
+      "description": "Unverbindliche Preisorientierung für Wohnung oder Haus in Münster in fünf Schritten – eine überschlägige Spanne, kein Gutachten."
+    },
+    "immobilienbewertungMuenster": {
+      "title": "Immobilienbewertung Münster | Immo Tonn",
+      "description": "Was ist Ihr Haus, Ihre Wohnung oder Ihr Grundstück in Münster wert? Kostenloser Online-Rechner und persönliche Marktwerteinschätzung vom Makler vor Ort."
     }
   },
   "nav": {
@@ -64,9 +79,11 @@
     "valuation": "Wertermittlung",
     "realEstate": "Immobilien",
     "financing": "Finanzierung",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "calculator": "Immobilienbewertung"
   },
   "header": {
+    "tippgeber": "Tipp geben · bis zu 5.000 €",
     "call": "Anrufen",
     "language": "Sprache wählen",
     "toHome": "Zur Startseite",
@@ -77,7 +94,17 @@
     "legalNotice": "Impressum",
     "privacyPolicy": "Datenschutz",
     "cancellationPolicy": "Widerrufsrecht",
-    "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}"
+    "tippgeber": "Tippgeber-Programm",
+    "rightsReserved": "{{name}}. Alle Rechte vorbehalten {{year}}",
+    "calculator": "Wertrechner",
+    "valuationMuenster": "Immobilienbewertung Münster"
+  },
+  "tippgeberPromo": {
+    "line1": "Ihr Tipp.",
+    "line2": "Bis zu 5.000 €.",
+    "text": "Kennen Sie jemanden, der eine Immobilie verkaufen möchte? Empfehlen Sie IMMO TONN weiter und erhalten Sie bei erfolgreichem Verkauf eine Vergütung.",
+    "cta": "Tippgeber-Programm entdecken",
+    "note": "Auszahlung nach erfolgreichem Verkauf und Eingang unserer Maklerprovision. Es gelten die <0>Teilnahmebedingungen</0>."
   },
   "common": {
     "redirecting": "Weiterleitung..."
@@ -87,9 +114,9 @@
     "line1": "Immobilienmakler",
     "line2": "für Münster",
     "line3": "und das Münsterland",
-    "ctaValuation": "Kostenlose Immobilienbewertung",
+    "ctaValuation": "Immobilien bewerten",
     "ctaRequest": "Immobilien entdecken",
-    "tagline": "Seit 1985"
+    "tagline": "Maklererfahrung seit 1985"
   },
   "aboutUs": {
     "titleLine1": "Ihr zuverlässiger Immobilienmakler für",
@@ -194,6 +221,10 @@
       "objektstyling": "Beleuchtetes Gebäude bei Nacht mit Spiegelung im Wasser",
       "wertermittlung": "Moderne Gebäudefassade mit dreieckigen Metallpaneelen",
       "finanzierung": "Geschwungene Stahl- und Glaskonstruktion von unten"
+    },
+    "more": {
+      "valuationMuenster": "Immobilienbewertung in Münster",
+      "sell": "Immobilie verkaufen in Münster"
     }
   },
   "realEstate": {
@@ -290,9 +321,7 @@
     "phonePlaceholder": "Telefon*",
     "phoneRequired": "Telefon ist erforderlich",
     "phoneInvalid": "Ungültige Telefonnummer",
-    "messagePlaceholder": "Nachricht",
-    "messageRequired": "Nachricht ist erforderlich",
-    "messageTooShort": "Nachricht ist zu kurz",
+    "messagePlaceholder": "Nachricht (optional)",
     "consentRequired": "Bitte stimmen Sie der Datenschutzerklärung zu.",
     "consentLabel": "Ja, ich habe die Datenschutzerklärung gelesen und bin damit einverstanden, dass meine Angaben zur Kontaktaufnahme und für Rückfragen elektronisch gespeichert und verarbeitet werden.",
     "captchaRequired": "Bitte bestätigen Sie das CAPTCHA.",
@@ -302,11 +331,19 @@
     "submitButton": "Absenden",
     "submitting": "Wird gesendet...",
     "sideHeading": "Schreiben Sie uns",
-    "phoneLabel": "Telefon"
+    "phoneLabel": "Telefon",
+    "messageCounter": "{{count}} / {{max}} Zeichen",
+    "errCaptchaMissing": "Bitte bestätigen Sie das CAPTCHA, bevor Sie absenden.",
+    "errCaptchaFailed": "Die CAPTCHA-Prüfung ist fehlgeschlagen. Bitte bestätigen Sie das CAPTCHA erneut.",
+    "errCaptchaUnavailable": "Die CAPTCHA-Prüfung ist derzeit nicht möglich. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "errTooMany": "Zu viele Anfragen. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "calcHintLead": "Noch unsicher?",
+    "calcHintLink": "Berechnen Sie zuerst den Wert"
   },
   "heroValuation": {
     "eyebrow": "Immobilienbewertung mit Immo Tonn – Wir kennen den Wert Ihres Zuhauses",
-    "title": "Immobilienbewertung mit Herz und Verstand"
+    "title": "Wertermittlung Ihrer Immobilie in Münster und im Münsterland",
+    "subtitle": "Kostenlos und unverbindlich"
   },
   "valuationCTA": {
     "firstTitle": "Viele Eigentümer fragen sich: Was ist meine Immobilie heute wert?",
@@ -314,8 +351,7 @@
     "paragraph2": "Als erfahrene Partner in der Versicherungs- und Immobilienbranche wissen wir bei Immo Tonn, worauf es ankommt: Marktkenntnis und persönliche Beratung.",
     "secondTitle": "Lassen Sie Ihre Immobilie jetzt bewerten!",
     "thirdTitle": "Warum ist eine professionelle Wertermittlung so wichtig?",
-    "thirdParagraph": "Der Immobilienmarkt ist ständig in Bewegung. Faktoren wie Inflation, Zinssätze und die Lageentwicklung beeinflussen den Wert einer Immobilie. Wer verkaufen möchte, braucht eine zuverlässige Einschätzung – idealerweise von Experten, die sowohl den Immobilien- als auch den Versicherungsmarkt verstehen.",
-    "cta": "Wie viel ist mein Haus wert?"
+    "thirdParagraph": "Der Immobilienmarkt ist ständig in Bewegung. Faktoren wie Inflation, Zinssätze und die Lageentwicklung beeinflussen den Wert einer Immobilie. Wer verkaufen möchte, braucht eine zuverlässige Einschätzung – idealerweise von Experten, die sowohl den Immobilien- als auch den Versicherungsmarkt verstehen."
   },
   "competence": {
     "title": "Vertrauen durch Kompetenz",
@@ -332,14 +368,13 @@
       "Vergleichswerte ähnlicher Objekte",
       "Potenziale für Modernisierung oder energetische Sanierung"
     ],
-    "processTitle": "Wie läuft die Bewertung ab?",
+    "processTitle": "So läuft die Bewertung ab",
     "processItems": [
       "Unverbindliches Erstgespräch – telefonisch oder vor Ort",
       "Analyse der Objektunterlagen und Besichtigung",
       "Marktgerechte Bewertung mit transparentem Ergebnis",
       "Auf Wunsch: Beratung zu Verkauf, Finanzierung oder Sanierung"
-    ],
-    "cta": "Kontakt knüpfen"
+    ]
   },
   "lawAndAdvice": {
     "pageTitle": "Recht & Rat",
@@ -359,9 +394,9 @@
     "goalLine2": "Wir setzen uns dafür ein, dass die Interessen beider Seiten berücksichtigt werden - und das Ergebnis für alle stimmt."
   },
   "heroSupport": {
-    "line1": "Verkaufssupport - mehr als",
-    "line2": "nur Vermittlung - Rundum-Service vom",
-    "line3": "Profi"
+    "line1": "Immobilie verkaufen",
+    "line2": "in Münster – mit",
+    "line3": "persönlicher Begleitung"
   },
   "agentBenefits": {
     "title": "Warum ein Makler?",
@@ -399,14 +434,13 @@
       },
       {
         "title": "Finanzierungsberatung",
-        "description": "Der Makler plant und koordiniert alle Termine mit Interessenten effizient und zuverlässig."
+        "description": "Auf Wunsch beraten wir Sie auch zur Finanzierung Ihrer neuen Immobilie."
       },
       {
         "title": "Betreuung nach dem Verkauf",
         "description": "Auch nach dem Abschluss bleibt der Makler Ansprechpartner für Fragen und Übergaben."
       }
-    ],
-    "cta": "KONTAKT AUFNEHMEN"
+    ]
   },
   "propertyPage": {
     "confirmDelete": "Wirklich löschen? Diese Aktion ist unwiderruflich.",
@@ -497,5 +531,394 @@
     "title": "Seite konnte nicht geladen werden",
     "text": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "retry": "Seite neu laden"
+  },
+  "valueCalculator": {
+    "title": "Preisorientierung für Ihre Immobilie in Münster",
+    "intro": "Beantworten Sie fünf kurze Fragen und erhalten Sie eine überschlägige Preisspanne für Ihre Wohnung oder Ihr Haus. Kontaktdaten sind dafür nicht nötig.",
+    "introNote": "Unverbindliche Orientierung – kein Gutachten und keine individuelle Bewertung.",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "progress": "Fortschritt",
+    "stepNames": {
+      "type": "Objektart",
+      "district": "Stadtteil",
+      "details": "Eckdaten",
+      "equipment": "Zustand",
+      "result": "Ergebnis",
+      "land": "Grundstück",
+      "garage": "Garage / Stellplatz",
+      "commercial": "Anfrage"
+    },
+    "back": "Zurück",
+    "next": "Weiter",
+    "showResult": "Preisorientierung anzeigen",
+    "restart": "Neu berechnen",
+    "editInput": "Angaben ändern",
+    "errorsHint": "Bitte prüfen Sie die markierten Felder.",
+    "optionRequired": "Bitte treffen Sie eine Auswahl.",
+    "step1": {
+      "heading": "Um welche Art von Immobilie handelt es sich?",
+      "types": {
+        "apartment": "Wohnung",
+        "house": "Einfamilienhaus",
+        "doubleHouse": "Doppelhaushälfte",
+        "rowHouse": "Reihenhaus",
+        "multiFamily": "Mehrfamilienhaus",
+        "land": "Grundstück (Baugrundstück)",
+        "garage": "Garage / Stellplatz",
+        "commercial": "Gewerbe / Sonstiges"
+      }
+    },
+    "step2": {
+      "heading": "In welchem Stadtteil von Münster liegt die Immobilie?",
+      "districts": {
+        "mitte": "Mitte",
+        "hiltrup": "Hiltrup",
+        "roxel": "Roxel",
+        "wolbeck": "Wolbeck",
+        "nienberge": "Nienberge",
+        "gievenbeck": "Gievenbeck",
+        "kinderhaus": "Kinderhaus",
+        "coerde": "Coerde",
+        "angelmodde": "Angelmodde",
+        "mauritz": "Mauritz",
+        "sentruperHoehe": "Sentruper Höhe",
+        "gremmendorf": "Gremmendorf",
+        "other": "Anderer Stadtteil"
+      },
+      "otherLabel": "Welcher Stadtteil / Ort?",
+      "otherHint": "Optional, maximal 80 Zeichen."
+    },
+    "step3": {
+      "heading": "Wie groß und wie alt ist die Immobilie?",
+      "area": "Wohnfläche (m²)",
+      "rooms": "Zimmer",
+      "year": "Baujahr",
+      "plot": "Grundstücksfläche (m²)",
+      "floor": "Etage (0 = Erdgeschoss)",
+      "lift": "Aufzug vorhanden",
+      "errArea": "Bitte geben Sie eine Wohnfläche zwischen {{min}} und {{max}} m² ein.",
+      "errRooms": "Bitte geben Sie eine ganze Zahl zwischen {{min}} und {{max}} ein.",
+      "errYear": "Bitte geben Sie ein Baujahr zwischen {{min}} und {{max}} ein.",
+      "errPlot": "Bitte geben Sie eine Grundstücksfläche zwischen {{min}} und {{max}} m² ein.",
+      "errFloor": "Bitte geben Sie eine Etage zwischen {{min}} und {{max}} ein."
+    },
+    "step4": {
+      "heading": "Zustand und Ausstattung",
+      "conditionLabel": "Zustand",
+      "conditions": {
+        "new": "Neu / neuwertig",
+        "wellKept": "Gepflegt",
+        "needsModernisation": "Modernisierungsbedürftig",
+        "needsRenovation": "Renovierungsbedürftig"
+      },
+      "energyLabel": "Energieeffizienzklasse",
+      "energy": {
+        "aPlus": "A+",
+        "a": "A",
+        "b": "B",
+        "c": "C",
+        "d": "D",
+        "e": "E",
+        "f": "F",
+        "g": "G",
+        "h": "H",
+        "unknown": "Weiß ich nicht"
+      },
+      "heatingLabel": "Heizungsart",
+      "heatings": {
+        "heatPump": "Wärmepumpe",
+        "district": "Fernwärme",
+        "gas": "Gas",
+        "oil": "Öl",
+        "pellets": "Pellets / Holz",
+        "electric": "Elektro / Nachtspeicher",
+        "other": "Sonstige",
+        "unknown": "Weiß ich nicht"
+      },
+      "selectPlaceholder": "Bitte wählen",
+      "optionalHint": "Alle Angaben in den folgenden Gruppen sind optional.",
+      "clear": "Auswahl aufheben",
+      "groups": {
+        "outdoor": "Außenbereiche",
+        "equipment": "Ausstattung",
+        "bath": "Bäder",
+        "cellar": "Keller und Nebenräume",
+        "parking": "Parken",
+        "energy": "Energie",
+        "comfort": "Komfort",
+        "legal": "Rechtliches und Nutzung"
+      },
+      "options": {
+        "balcony": "Balkon",
+        "terrace": "Terrasse",
+        "roofTerrace": "Dachterrasse",
+        "loggia": "Loggia",
+        "garden": "Garten",
+        "wintergarten": "Wintergarten",
+        "parquet": "Parkett / Holzfußboden",
+        "underfloorHeating": "Fußbodenheizung",
+        "fireplace": "Kamin / Kachelofen",
+        "airCon": "Klimaanlage",
+        "smartHome": "Smart Home",
+        "shutters": "Rollläden",
+        "tripleGlazing": "Dreifachverglasung",
+        "alarm": "Alarmanlage",
+        "guestWc": "Gäste-WC",
+        "storage": "Abstellraum",
+        "atticConverted": "Ausgebauter Dachboden",
+        "photovoltaic": "Photovoltaik",
+        "solarThermal": "Solarthermie",
+        "insulation": "Fassaden- / Dachdämmung",
+        "barrierFree": "Barrierefrei",
+        "grannyFlat": "Einliegerwohnung",
+        "saunaPool": "Sauna / Pool",
+        "listed": "Denkmalschutz"
+      },
+      "kitchenLabel": "Einbauküche",
+      "kitchens": {
+        "fitted": "Einbauküche vorhanden",
+        "none": "Küche nicht eingebaut"
+      },
+      "bathroomsLabel": "Anzahl Badezimmer",
+      "bathrooms": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4 und mehr"
+      },
+      "cellarLabel": "Keller",
+      "cellars": {
+        "full": "Vollkeller",
+        "partial": "Teilkeller",
+        "none": "Kein Keller"
+      },
+      "erbbauLabel": "Erbbaurecht",
+      "erbbau": {
+        "yes": "Ja",
+        "no": "Nein",
+        "unknown": "Weiß ich nicht"
+      },
+      "occupancyLabel": "Nutzung",
+      "occupancies": {
+        "selfUsed": "Selbstgenutzt oder leerstehend",
+        "rented": "Vermietet"
+      },
+      "parkingKinds": {
+        "parkingSpace": "Stellplatz",
+        "garage": "Garage",
+        "undergroundGarage": "Tiefgarage",
+        "carport": "Carport"
+      },
+      "countLabel": "Anzahl"
+    },
+    "result": {
+      "title": "Ihre Preisorientierung",
+      "range": "Voraussichtliche Preisspanne",
+      "perSqm": "Preis pro m²",
+      "for": "Orientierungswert für: {{summary}}",
+      "erbbauTitle": "Individuelle Bewertung erforderlich",
+      "erbbauText": "Bei einem Grundstück mit Erbbaurecht ist dieser Rechner nicht geeignet: Der Wert hängt stark von Restlaufzeit, Erbbauzins und Vertragsbedingungen ab. Wir nennen deshalb keine Preisspanne. Bitte fordern Sie eine individuelle Bewertung an.",
+      "consultationTitle": "Beratung erforderlich",
+      "consultationText": "Für Doppelgarage und Carport nennen wir keinen Rechnerpreis: Der Wert hängt stark von Lage und Ausführung ab. Bitte fragen Sie eine Beratung an.",
+      "consultationNote": "Garage ohne Rechnerpreis (z. B. Carport): Beratung",
+      "estimate": "Orientierungspreis",
+      "from": "von",
+      "to": "bis",
+      "approx": "ca."
+    },
+    "hinweis": {
+      "title": "Wichtiger Hinweis",
+      "p1": "Diese Berechnung ist eine unverbindliche, überschlägige Orientierung und kein Verkehrswertgutachten im Sinne von § 194 BauGB / ImmoWertV. Sie ersetzt keine individuelle Bewertung durch einen Sachverständigen oder Makler.",
+      "p2": "Grundlage sind Durchschnittswerte des Gutachterausschusses für Grundstückswerte in der Stadt Münster (Grundstücksmarktbericht 2026, Berichtsjahr 2025, Quelle: BORIS.NRW, Datenlizenz Deutschland – Zero – Version 2.0). Datenstand: {{stand}}.",
+      "p3": "Der tatsächliche Wert kann je nach Lage, Zustand, Ausstattung, Grundriss, Rechten und Lasten sowie der aktuellen Marktentwicklung deutlich abweichen. Die angegebene Spanne (rund {{low}} % unter bis {{high}} % über dem Orientierungspreis) ist keine Garantie; Abweichungen darüber hinaus sind möglich.",
+      "p4": "Für die Richtigkeit, Vollständigkeit und Aktualität der Angaben und Ergebnisse übernehmen wir keine Gewähr und keine Haftung, soweit gesetzlich zulässig. Das Ergebnis stellt weder ein Angebot noch eine Anlage-, Steuer- oder Rechtsberatung dar.",
+      "p5": "Ihre Eingaben im Rechner werden nicht gespeichert. Nur wenn Sie eine genaue Bewertung anfragen, werden Ihre Angaben und Kontaktdaten zur Bearbeitung der Anfrage übermittelt (siehe <privacy>Datenschutzerklärung</privacy>)."
+    },
+    "lead": {
+      "title": "Genaue Bewertung anfragen",
+      "intro": "Möchten Sie es genauer wissen? Andreas Tonn meldet sich bei Ihnen und bespricht eine individuelle Bewertung Ihrer Immobilie.",
+      "name": "Name*",
+      "email": "E-Mail*",
+      "phone": "Telefon (optional)",
+      "nameRequired": "Name ist erforderlich",
+      "emailRequired": "E-Mail ist erforderlich",
+      "emailInvalid": "Ungültige E-Mail-Adresse",
+      "phoneInvalid": "Ungültige Telefonnummer",
+      "consent": "Ja, ich bin damit einverstanden, dass meine Angaben aus dem Rechner, das berechnete Ergebnis und meine Kontaktdaten zur Bearbeitung meiner Anfrage verarbeitet und an Immo Tonn übermittelt werden. Es gilt die <privacy>Datenschutzerklärung</privacy>.",
+      "consentNote": "Die Einwilligung ist freiwillig und kann jederzeit mit Wirkung für die Zukunft widerrufen werden. Ohne Einwilligung können wir die Anfrage nicht bearbeiten; die Preisorientierung nutzen Sie weiterhin ohne Kontaktdaten.",
+      "consentRequired": "Bitte stimmen Sie der Verarbeitung Ihrer Daten zu.",
+      "captchaRequired": "Bitte bestätigen Sie das CAPTCHA.",
+      "captchaExpired": "CAPTCHA ist abgelaufen, bitte erneut bestätigen.",
+      "captchaNotConfigured": "reCAPTCHA ist nicht konfiguriert.",
+      "submit": "Genaue Bewertung anfragen",
+      "submitting": "Wird gesendet...",
+      "submitError": "Fehler beim Versenden. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
+      "successTitle": "Vielen Dank für Ihre Anfrage!",
+      "successText": "Ihre Angaben sind bei uns eingegangen. Wir melden uns zeitnah bei Ihnen."
+    },
+    "landStep": {
+      "heading": "Angaben zum Grundstück",
+      "servicingLabel": "Erschließung",
+      "servicings": {
+        "full": "Voll erschlossen",
+        "partial": "Teilweise erschlossen",
+        "none": "Nicht erschlossen"
+      },
+      "note": "Berechnet wird ein unbebautes Baugrundstück."
+    },
+    "garageStep": {
+      "heading": "Garage oder Stellplatz",
+      "typeLabel": "Art",
+      "types": {
+        "single": "Einzelgarage",
+        "double": "Doppelgarage",
+        "underground": "Tiefgaragenstellplatz",
+        "space": "Stellplatz",
+        "carport": "Carport"
+      },
+      "countLabel": "Anzahl"
+    },
+    "commercial": {
+      "heading": "Für diese Objektart erstellen wir eine individuelle Einschätzung",
+      "text": "Gewerbeimmobilien, Ferienobjekte und Sonderfälle lassen sich nicht seriös per Rechner einordnen. Beschreiben Sie Ihr Objekt kurz – Andreas Tonn meldet sich persönlich bei Ihnen.",
+      "typeLabel": "Art der Immobilie",
+      "types": {
+        "office": "Büro",
+        "shop": "Laden / Ladenlokal",
+        "holiday": "Ferienimmobilie",
+        "warehouse": "Lager / Halle",
+        "gastro": "Gastronomie",
+        "other": "Sonstiges"
+      },
+      "descLabel": "Kurzbeschreibung (optional)",
+      "descHint": "Maximal {{max}} Zeichen. Bitte keine Zeilenumbrüche."
+    }
+  },
+  "salesPage": {
+    "intro": "Sie möchten Ihre Wohnung oder Ihr Haus in Münster oder im Münsterland verkaufen? Wir beginnen mit einer kostenlosen Immobilienbewertung und begleiten Sie persönlich bis zur Übergabe.",
+    "steps": {
+      "title": "Ablauf des Verkaufs in 5 Schritten",
+      "items": [
+        "Kostenlose Immobilienbewertung & Erstberatung",
+        "Auftragserteilung",
+        "Fototermin & Exposé-Erstellung",
+        "Anfragen und Besichtigungen",
+        "Notartermin und Verkauf"
+      ],
+      "link": "Alle 5 Schritte ausführlich ansehen"
+    },
+    "documents": {
+      "title": "Welche Unterlagen Sie für den Verkauf brauchen",
+      "items": [
+        "Grundbuchauszug",
+        "Energieausweis",
+        "Grundrisse",
+        "Flächenberechnung"
+      ],
+      "condoTitle": "Bei Eigentumswohnungen zusätzlich:",
+      "condoItems": [
+        "Teilungserklärung",
+        "Protokolle der Eigentümerversammlungen"
+      ]
+    },
+    "faq": {
+      "title": "Häufige Fragen zum Verkauf",
+      "items": [
+        {
+          "question": "Wie läuft der Verkauf meiner Immobilie ab?",
+          "answer": "In 5 Schritten: kostenlose Immobilienbewertung & Erstberatung, Auftragserteilung, Fototermin & Exposé-Erstellung, Anfragen und Besichtigungen, Notartermin und Verkauf."
+        },
+        {
+          "question": "Was kostet eine Immobilienbewertung bei Immo Tonn?",
+          "answer": "Die Wertermittlung ist für Sie kostenlos und unverbindlich."
+        },
+        {
+          "question": "Wie lange dauert der Verkauf?",
+          "answer": "Das hängt von Objekt, Lage und Preis ab. Nach der Bewertung besprechen wir mit Ihnen einen realistischen Zeitplan."
+        },
+        {
+          "question": "Welche Unterlagen brauche ich?",
+          "answer": "Grundbuchauszug, Energieausweis, Grundrisse und Flächenberechnung. Bei Eigentumswohnungen zusätzlich die Teilungserklärung und die Protokolle der Eigentümerversammlungen."
+        },
+        {
+          "question": "Wann fällt eine Maklerprovision an?",
+          "answer": "Die Vergütung wird vor Beauftragung transparent vereinbart und in Textform festgehalten."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Kostenlose Bewertung anfragen",
+      "button": "Kostenlose Bewertung anfragen",
+      "note": "Wir melden uns persönlich bei Ihnen, um einen Gesprächstermin zu vereinbaren."
+    },
+    "links": {
+      "valuation": "Immobilienbewertung in Münster",
+      "financing": "Finanzierung",
+      "styling": "Objektstyling",
+      "law": "Recht und Rat",
+      "contact": "Kontakt"
+    }
+  },
+  "valuationPage": {
+    "intro": "Wir ermitteln den realistischen Marktwert Ihrer Immobilie auf Basis von Lage, Zustand und aktueller Nachfrage in Münster und im Münsterland.",
+    "needs": {
+      "title": "Was wir dafür benötigen",
+      "items": [
+        "Adresse",
+        "Objektart",
+        "Wohn- und Grundstücksfläche",
+        "Baujahr",
+        "Zustand",
+        "Fotos, wenn vorhanden"
+      ]
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "items": [
+        {
+          "question": "Was kostet eine Immobilienbewertung?",
+          "answer": "Die Wertermittlung ist für Sie kostenlos und unverbindlich."
+        },
+        {
+          "question": "Wie läuft die Bewertung ab?",
+          "answer": "Zuerst führen wir ein unverbindliches Erstgespräch, telefonisch oder vor Ort. Dann analysieren wir die Objektunterlagen und besichtigen die Immobilie. Anschließend erhalten Sie eine marktgerechte Bewertung mit transparentem Ergebnis."
+        },
+        {
+          "question": "Was brauchen Sie von mir?",
+          "answer": "Adresse, Objektart, Wohn- und Grundstücksfläche, Baujahr, Zustand und, wenn vorhanden, Fotos."
+        },
+        {
+          "question": "Wird meine Immobilie danach automatisch verkauft?",
+          "answer": "Nein. Die Bewertung ist unverbindlich und verpflichtet Sie zu nichts."
+        }
+      ]
+    },
+    "cta": {
+      "button": "Kostenlose Bewertung anfragen",
+      "note": "Wir melden uns persönlich bei Ihnen, um das weitere Vorgehen abzustimmen."
+    },
+    "links": {
+      "sales": "Immobilie verkaufen in Münster",
+      "calculator": "Finanzierungsrechner",
+      "contact": "Kontakt",
+      "guide": "Immobilienbewertung in Münster: Verfahren und Ablauf"
+    }
+  },
+  "calcPromo": {
+    "wertermittlung": {
+      "title": "Schnelle Online-Schätzung",
+      "text": "Eine erste, unverbindliche Orientierung zum Preis Ihrer Immobilie in etwa 2 Minuten. Die genaue Bewertung erstellt Andreas Tonn persönlich.",
+      "cta": "Immobilie online schätzen"
+    },
+    "immobilien": {
+      "title": "Was ist Ihre Immobilie wert?",
+      "text": "Erhalten Sie in etwa 2 Minuten eine erste Preisorientierung – kostenlos und ohne Angabe von Kontaktdaten.",
+      "cta": "Wert berechnen"
+    },
+    "object": {
+      "title": "Eigene Immobilie bewerten",
+      "text": "Wie viel ist Ihre eigene Immobilie wert? Eine erste Orientierung erhalten Sie in etwa 2 Minuten.",
+      "cta": "Zum Bewertungsrechner"
+    }
   }
 }

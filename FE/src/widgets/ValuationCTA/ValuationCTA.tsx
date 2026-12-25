@@ -1,9 +1,7 @@
-import Button from '@shared/ui/Button/Button';
 import styles from './ValuationCTA.module.css';
 import valuationPhoto from '@shared/assets/valuation-cta/valuation-photo.webp';
 import { useEffect, useRef } from 'react';
 import { fadeInOnScroll, runningBoxShadow } from '@shared/anim/animations';
-import { Link } from '@shared/lib/localeRouter';
 import { useTranslation } from 'react-i18next';
 
 const ValuationCTA = () => {
@@ -62,20 +60,6 @@ const ValuationCTA = () => {
       >
         <h2 className={styles.thirdTitle}>{t('valuationCTA.thirdTitle')}</h2>
         <p>{t('valuationCTA.thirdParagraph')}</p>
-      </div>
-
-      <div
-        className={styles.buttonWrapper}
-        ref={el => {
-          refs.current[3] = el;
-        }}
-      >
-        <Link to="/finanzierung">
-          <Button
-            initialText={t('valuationCTA.cta')}
-            clickedText={t('common.redirecting')}
-          />
-        </Link>
       </div>
     </section>
   );

@@ -1,0 +1,815 @@
+/* Калькулятор «Preisorientierung»: тёмный hero + светлая «бумажная» секция мастера.
+   Токены --h-* приходят из PageShell. Тап-цели ≥ 48px, на 360px всё в одну колонку. */
+
+.hero {
+  padding: var(--h-top) var(--h-gutter) clamp(28px, 4vw, 48px);
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(36, 87, 197, 0.22) 0%, rgba(36, 87, 197, 0) 55%),
+    var(--h-ink);
+  color: var(--h-on-dark);
+}
+.heroInner {
+  max-width: var(--h-max);
+  margin: 0 auto;
+}
+.title {
+  max-width: 22ch;
+  margin: 0 0 18px;
+  font-family: var(--h-display);
+  font-size: var(--h-h1);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.title::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 14px;
+  background: var(--h-accent-light);
+}
+.intro {
+  max-width: 62ch;
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--h-on-dark);
+}
+.introNote {
+  max-width: 62ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--h-accent-light);
+}
+
+.wizardSection {
+  padding: clamp(24px, 4vw, 56px) var(--h-gutter) clamp(48px, 6vw, 88px);
+  background: var(--h-paper);
+  color: var(--h-on-paper);
+}
+.wizard {
+  /* шкала отступов 8/12/16/24/32 и собственная кривая (ease-out) для всех анимаций мастера */
+  --sp-1: 8px;
+  --sp-2: 12px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 32px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --radius: 12px;
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  scroll-margin-top: calc(var(--header-height) + 8px);
+  font-family: var(--h-sans);
+}
+
+/* --- прогресс --- */
+.progress {
+  margin-bottom: 20px;
+}
+.progressText {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--h-on-paper-muted);
+}
+/* прогресс: сегменты по числу шагов; пройденные — акцент, текущий — акцент с кольцом.
+   Заполнение — только transform/opacity. */
+.segments {
+  display: flex;
+  gap: 6px;
+}
+.seg {
+  position: relative;
+  flex: 1 1 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--h-line-paper);
+  overflow: hidden;
+}
+.seg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--h-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.55;
+  transition:
+    transform 0.35s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+}
+.segDone::after {
+  transform: scaleX(1);
+}
+.segCurrent::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* появление нового шага: opacity + translateY, без сдвига вёрстки */
+.stepIn {
+  animation: stepIn 0.24s var(--ease-out) both;
+}
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stepTitle {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--h-display);
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.375rem);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--h-on-paper);
+  scroll-margin-top: calc(var(--header-height) + 8px);
+}
+.stepTitle:focus {
+  outline: none;
+}
+.stepTitle:focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: 4px;
+}
+
+.errorsHint {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--h-danger);
+  background: rgba(179, 38, 30, 0.08);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--h-danger);
+}
+
+/* --- группы выбора --- */
+.group {
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.legend {
+  padding: 0;
+  margin: 0 0 var(--sp-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--h-on-paper);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* варианты выбора: один столбец; на широком экране длинные списки — 2 колонки равной ширины.
+   Все плитки одной ширины и высоты (grid-auto-rows: 1fr), зазор 12px. */
+.list,
+.listWide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .listWide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* блок группы опций шага 4 */
+.block {
+  margin: 0 0 32px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.block {
+  animation: blockIn 0.26s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes blockIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.blockTitle {
+  padding: 0;
+  margin: 0 0 14px;
+  font-family: var(--h-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--h-on-paper);
+}
+.sub {
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.sub + .listWide {
+  margin-top: 24px;
+}
+.sub:first-child {
+  margin-top: 0;
+}
+.subLegend {
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--h-on-paper);
+}
+/* сегменты-степпер «Anzahl» */
+.segmented {
+  display: grid;
+  gap: var(--sp-1);
+}
+.segOption {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.segOption input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segOption span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid rgba(22, 12, 32, 0.42);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--h-on-paper);
+  transition:
+    border-color 0.15s var(--ease-out),
+    background-color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
+    transform 0.12s var(--ease-out);
+}
+.segOption:hover span {
+  border-color: rgba(22, 12, 32, 0.7);
+}
+.segOption:active span {
+  transform: scale(0.97);
+}
+.segOption input:checked + span {
+  border-color: var(--h-accent);
+  background: #e6edfb;
+  box-shadow: inset 0 0 0 1px var(--h-accent);
+  font-weight: 700;
+}
+.segOption input:focus-visible + span {
+  outline: 3px solid var(--h-accent);
+  outline-offset: 2px;
+}
+.segCaption {
+  font-weight: 400;
+  color: var(--h-on-paper-muted);
+}
+.lede {
+  max-width: 62ch;
+  margin: 0 0 var(--sp-4);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--h-on-paper);
+}
+.clear {
+  min-height: 44px;
+  margin: 8px 0 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-family: var(--h-sans);
+  font-size: 0.9375rem;
+  color: var(--h-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hint {
+  display: block;
+  margin: 0 0 24px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--h-on-paper-muted);
+}
+.field .hint {
+  margin: 6px 0 0;
+}
+.warn {
+  margin: 0 0 24px;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 14px;
+  border: 2px solid var(--h-danger);
+  background: #fff;
+  color: var(--h-on-paper);
+}
+.warn p {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.warn p:last-child {
+  margin-bottom: 0;
+}
+.warnTitle {
+  font-family: var(--h-display);
+  font-size: 1.375rem !important;
+  font-weight: 600;
+  color: var(--h-danger);
+}
+
+/* радио/чекбокс как большая кнопка; сам input скрыт визуально, но фокусируем */
+.option {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.option span {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1.5px solid rgba(22, 12, 32, 0.42);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--h-on-paper);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  position: relative;
+  padding-right: 48px;
+  transition:
+    border-color 0.15s var(--ease-out),
+    background-color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
+    transform 0.12s var(--ease-out);
+}
+/* галочка в углу при выборе: только opacity (+ лёгкий transform, не от нуля) */
+.option span::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 11px);
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--h-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9' viewBox='0 0 12 9' fill='none'%3E%3Cpath d='M1 4.5l3.2 3.2L11 1' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 12px 9px no-repeat;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.15s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+.option input:checked + span::after {
+  opacity: 1;
+  transform: none;
+}
+.option:hover span {
+  border-color: rgba(22, 12, 32, 0.7);
+}
+.option:active span {
+  transform: scale(0.97);
+}
+.option input:checked + span {
+  border-color: var(--h-accent);
+  background: #e6edfb;
+  box-shadow: inset 0 0 0 1px var(--h-accent);
+  font-weight: 600;
+}
+.option input:focus-visible + span {
+  outline: 3px solid var(--h-accent);
+  outline-offset: 2px;
+}
+
+/* --- поля --- */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  margin: 0 0 24px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.field label {
+  margin-bottom: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--h-on-paper);
+}
+.field input,
+.field select,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 14px;
+  border: 1px solid rgba(22, 12, 32, 0.42);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--h-on-paper);
+  transition:
+    border-color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
+    background-color 0.15s var(--ease-out);
+  font-family: var(--h-sans);
+  font-size: 1rem; /* 16px: iOS не приближает страницу при фокусе */
+  line-height: 1.4;
+}
+/* свой селект: нативная стрелка убрана, своя — в 16px от правого края, текст не заходит под неё */
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 48px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%23160c20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 14px 9px;
+  cursor: pointer;
+}
+.field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: rgba(22, 12, 32, 0.7);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  background-color: #fff;
+  border-color: var(--h-accent);
+  box-shadow: 0 0 0 3px rgba(36, 87, 197, 0.28);
+}
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-color: var(--h-danger);
+  background-color: #fff;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0 0 16px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--h-accent);
+}
+
+.error {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--h-danger);
+}
+
+/* --- кнопки --- */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.primary,
+.secondary {
+  min-height: 52px;
+  padding: 0 32px;
+  border-radius: 999px;
+  font-family: var(--h-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--h-ease),
+    border-color 0.25s var(--h-ease);
+}
+.primary {
+  border: 1px solid var(--h-accent);
+  background: var(--h-accent);
+  color: #fff;
+  box-shadow: 0 10px 26px -12px rgba(36, 87, 197, 0.75);
+}
+.primary:hover {
+  background: var(--h-accent-hover);
+  border-color: var(--h-accent-hover);
+}
+.primary:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.secondary {
+  border: 1.5px solid rgba(22, 12, 32, 0.5);
+  background: transparent;
+  color: var(--h-on-paper);
+}
+.secondary:hover {
+  border-color: var(--h-on-paper);
+  background: rgba(22, 12, 32, 0.05);
+}
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 3px solid var(--h-accent);
+  outline-offset: 3px;
+}
+
+/* --- результат --- */
+.result {
+  animation: fadeUp 0.3s var(--ease-out) both;
+  margin: 0 0 var(--sp-4);
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 14px;
+  background: var(--h-ink);
+  color: var(--h-on-dark);
+}
+.resultLabel {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--h-accent-light);
+}
+.resultMid {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--h-display);
+  font-size: clamp(2.25rem, 1.3rem + 4.4vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.approx {
+  font-family: var(--h-sans);
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--h-on-dark-muted);
+}
+/* диапазон проявляется следом за ценой; обе границы одного размера и веса */
+.rangeBlock {
+  margin: 0 0 var(--sp-3);
+  animation: fadeUp 0.35s var(--ease-out) 0.55s both;
+}
+.rangeLabel {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--h-accent-light);
+}
+.dash {
+  margin: 0 4px;
+}
+.resultRange {
+  margin: 0;
+  font-family: var(--h-display);
+  font-size: clamp(1.375rem, 0.9rem + 2.6vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.resultRange strong {
+  font-weight: 600;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.resultSqm {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+}
+.resultFor {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--h-on-dark-muted);
+}
+
+/* юридический блок — читаемый, не мелкий серый */
+.notice {
+  margin: 0 0 28px;
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 2px solid var(--h-accent);
+  border-radius: 12px;
+  background: #fff;
+}
+.notice h3 {
+  margin: 0 0 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--h-on-paper);
+}
+.notice p {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--h-on-paper);
+}
+.notice p:last-child {
+  margin-bottom: 0;
+}
+.notice a,
+.consent a {
+  color: var(--h-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- заявка --- */
+.lead {
+  margin: 0 0 28px;
+  padding-top: 8px;
+}
+.leadTitle {
+  margin: 0 0 8px;
+  font-family: var(--h-display);
+  font-size: var(--h-h1-long);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.leadIntro {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--h-on-paper-muted);
+}
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 6px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--h-on-paper);
+}
+.consent input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  accent-color: var(--h-accent);
+}
+.consent label {
+  cursor: pointer;
+}
+.consentNote {
+  margin: 0 0 12px 36px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--h-on-paper-muted);
+}
+.captcha {
+  margin: 8px 0 14px;
+  min-height: 78px;
+}
+.success {
+  margin: 0 0 28px;
+  padding: 20px;
+  border-left: 4px solid var(--h-accent);
+  background: #e6edfb;
+  color: var(--h-on-paper);
+}
+.success:focus {
+  outline: none;
+}
+.success p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+  .nav {
+    flex-direction: column-reverse;
+  }
+  .primary,
+  .secondary {
+    width: 100%;
+  }
+  .consentNote {
+    margin-left: 0;
+  }
+}
+
+/* кнопки: лёгкое нажатие */
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+.primary,
+.secondary {
+  transition:
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    transform 0.12s var(--ease-out);
+}
+
+/* юридический блок отделён, но не мелкий и не бледный */
+.notice {
+  margin-top: var(--sp-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepIn,
+  .block,
+  .result,
+  .rangeBlock {
+    animation: none;
+  }
+  .seg::after,
+  .option span,
+  .option span::after,
+  .segOption span,
+  .primary,
+  .secondary,
+  .field input,
+  .field select,
+  .field textarea {
+    transition: none;
+  }
+  .option:active span,
+  .segOption:active span,
+  .primary:active,
+  .secondary:active {
+    transform: none;
+  }
+}
+
+/* Выпадающий список количества парковок — вдвое уже обычного поля */
+.fieldHalf {
+  width: 50%;
+  min-width: 140px;
+}
