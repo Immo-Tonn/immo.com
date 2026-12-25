@@ -109,6 +109,36 @@ const PropertyHero: React.FC<PropertyHeroProps> = ({
     setShowModal(true);
   };
 
+  // Мобильное фото: листание свайпом, стрелками и точками (без открытия галереи)
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t0 = e.touches[0];
+    if (!t0) return;
+    touchStart.current = { x: t0.clientX, y: t0.clientY };
+    swiped.current = false;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || mediaItems.length <= 1) return;
+    const t1 = e.changedTouches[0];
+    if (!t1) return;
+    const dx = t1.clientX - start.x;
+    const dy = t1.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    swiped.current = true;
+    if (dx < 0) handleNext();
+    else handlePrev();
+  };
+  const handleMobileClick = () => {
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
+    handleThumbClick(currentIndex);
+  };
+
   const shouldShowStatus = status === 'sold' || status === 'reserved';
   const statusLabel =
     status === 'sold' ? t('propertyHero.sold') : t('propertyHero.reserved');
@@ -162,7 +192,9 @@ const renderAddress = () => {
           <div className={styles.carouselContainer}>
             <div
               className={styles.carouselWrapper}
-              onClick={() => handleThumbClick(currentIndex)}
+              onClick={handleMobileClick}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
               ref={el => {
                 refs.current[1] = el;
               }}
@@ -192,6 +224,45 @@ const renderAddress = () => {
                   className={styles.carouselImage}
                   loading="lazy"
                 />
+              )}
+              {mediaItems.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className={`${styles.swipeArrow} ${styles.swipeArrowPrev}`}
+                    onClick={handlePrev}
+                    aria-label="Vorheriges Bild"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M15 5l-7 7 7 7" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.swipeArrow} ${styles.swipeArrowNext}`}
+                    onClick={handleNext}
+                    aria-label="Nächstes Bild"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                  <div className={styles.swipeDots}>
+                    {mediaItems.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className={`${styles.swipeDot} ${i === currentIndex ? styles.swipeDotActive : ''}`}
+                        onClick={e => {
+                          e.stopPropagation();
+                          setCurrentIndex(i);
+                        }}
+                        aria-label={`Bild ${i + 1}`}
+                        aria-current={i === currentIndex ? 'true' : undefined}
+                      />
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>
