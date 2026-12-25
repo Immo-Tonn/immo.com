@@ -12,6 +12,8 @@ import landPlotRoutes from './routes/landPlotsRoutes';
 import residentialHousesRoutes from './routes/residentialHousesRoutes';
 import emailRoutes from './routes/emailRoutes';
 import reportRoutes from './routes/reportRoutes';
+import pageviewRoutes from './routes/pageviewRoutes';
+import { startDailySummary } from './utils/dailySummary';
 import videosRoutes from './routes/videosRoutes';
 import mongoose from 'mongoose';
 import { startRebuildReconciler } from './utils/rebuildReconciler';
@@ -98,6 +100,7 @@ app.use('/api/landPlots', landPlotRoutes);
 app.use('/api/residentialHouses', residentialHousesRoutes);
 app.use('/api/email', emailRoutes);
 app.use('/api/report', reportRoutes);
+app.use('/api/pageview', pageviewRoutes);
 
 app.use(errorLogger);
 app.use(errorHandler);
@@ -115,6 +118,8 @@ app.listen(PORT, () => {
   console.log(`Server is running on port http://localhost:${PORT}`);
   // сверка опубликованного сайта с данными (включается только при заданных переменных)
   startRebuildReconciler();
+  // ежедневная сводка посещений (только при DAILY_SUMMARY=1)
+  startDailySummary();
 });
 
 export default app;
