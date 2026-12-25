@@ -113,8 +113,12 @@ const Header = () => {
                 <NavLink
                   key={link.path}
                   to={link.path}
+                  end={link.path === '/'}
                   className={({ isActive }) =>
-                    isActive ? styles.activeLink : ''
+                    // «Главная» активна только на самой главной (/, /en, /ru)
+                    (link.path === '/' ? path === '/' : isActive)
+                      ? styles.activeLink
+                      : ''
                   }
                 >
                   {link.label}
