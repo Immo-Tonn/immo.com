@@ -168,3 +168,37 @@
     height: 46px;
   }
 }
+
+/* строка текстовых ссылок под карточками (только de) */
+.more {
+  max-width: var(--h-max);
+  margin: clamp(20px, 2.4vw, 32px) auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.more a {
+  color: var(--h-accent-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.more a:hover {
+  color: #a9c4f8;
+}
+.moreSep {
+  color: var(--h-on-dark);
+  opacity: 0.5;
+}
+/* узкий экран: ссылки друг под другом, без висящего разделителя */
+@media (max-width: 600px) {
+  .more {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .moreSep {
+    display: none;
+  }
+}

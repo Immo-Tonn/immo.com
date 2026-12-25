@@ -1,0 +1,17 @@
+{
+  "_note": "lastmod для sitemap.xml (YYYY-MM-DD): дата последнего изменения содержимого страницы. Источник: git log -1 --format=%cs по файлу маршрута, папке страницы и её виджетам. При правке содержимого страницы обновить дату вручную. Объекты /immobilien/<id> сюда не входят (у них нет даты обновления).",
+  "/": "2026-12-25",
+  "/immobilien": "2026-12-03",
+  "/wertermittlung": "2026-12-25",
+  "/finanzierung": "2026-12-10",
+  "/rechner": "2026-11-05",
+  "/verkaufssupport": "2026-12-25",
+  "/kontakt": "2026-12-15",
+  "/recht-und-rat": "2026-12-10",
+  "/objectstyling": "2026-11-05",
+  "/legalnotice": "2026-11-05",
+  "/privacypolicy": "2026-12-23",
+  "/cancellationpolicy": "2026-11-05",
+  "/tippgeber": "2026-11-22",
+  "/immobilienbewertung-muenster": "2026-12-15"
+}

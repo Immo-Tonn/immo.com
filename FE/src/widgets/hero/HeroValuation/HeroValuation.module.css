@@ -261,3 +261,9 @@
       url('@shared/assets/hero-valuation/hero-valuation-photo.webp');
   }
 }
+
+/* вторая строка подписи под H1 (только de) — тот же стиль, отдельной строкой */
+.subtitle {
+  display: block;
+  margin-top: 6px;
+}
