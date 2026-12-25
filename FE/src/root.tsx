@@ -9,6 +9,7 @@ import {
 import { useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import VisitNotifier from '@features/visitReport/VisitNotifier';
+import PageviewBeacon from '@features/dailySummary/PageviewBeacon';
 import ScrollToTop from '@shared/ui/ScrollToTop/ScrollToTop';
 import 'leaflet/dist/leaflet.css';
 import '@shared/styles/global.css';
@@ -97,6 +98,7 @@ export default function Root() {
       <Outlet />
       <Analytics />
       <VisitNotifier />
+      <PageviewBeacon />
     </>
   );
 }

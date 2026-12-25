@@ -11,7 +11,8 @@
     "init-ts": "tsc --init",
     "test:rebuild": "tsc && node --test test/rebuild-hook.test.mjs test/rebuild-reconcile.test.mjs",
     "test:email": "tsc && node --test test/email.test.mjs",
-    "test:report": "tsc && node --test test/report.test.mjs"
+    "test:report": "tsc && node --test test/report.test.mjs",
+    "test:summary": "tsc && node --test test/daily-summary.test.mjs"
   },
   "keywords": [
     "api",
