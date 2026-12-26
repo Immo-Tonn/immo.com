@@ -67,9 +67,9 @@ const PropertyHero: React.FC<PropertyHeroProps> = ({
     // мобильной карусели. Она оставалась правее экрана — белая полоса справа.
     const narrow = window.matchMedia('(max-width: 768px)').matches;
     refs.current.forEach((ref, i) => {
-      // Фото на телефоне показываем сразу: иначе оно ниже линии запуска анимации
-      // и остаётся невидимым, пока страницу не прокрутят.
-      if (narrow && (i === 1 || i === 3)) return;
+      // На телефоне всё (название, цена, характеристики, фото) показываем сразу:
+      // анимация по прокрутке оставляла блоки невидимыми до прокрутки.
+      if (narrow) return;
       if (ref)
         fadeInOnScroll(
           { current: ref },
